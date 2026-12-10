@@ -1,0 +1,29 @@
+---
+import Page from "../layouts/Page.astro";
+import Cta from "../components/Cta.astro";
+const points = [
+  "Open calls, grants and residencies found for you every day",
+  "Fit and eligibility checked against your practice, and a deadline calendar",
+  "Laura’s AI included: no key, no setup",
+  "One application: Laura reads the call, drafts your answers, picks your works and prepares your documents. You check it and submit it yourself.",
+  "Packs: 10 for $10 · 30 for $25 · 50 for $40 · 100 for $75, or any number. No subscription; applications never expire.",
+];
+---
+<Page title="Get started" description="Sign up to Laura free. Finding and checking calls costs nothing; when a call fits, Laura does the application with you for $1. Your first 3 applications are free." heading={["Welcome", "to Laura"]} lead="New here? Sign up free. Already have a studio? Sign in.">
+  <div class="l-start">
+    <section class="l-card l-start__up" data-rise>
+      <h2 class="l-start__h">Sign up</h2>
+      <p class="l-start__price"><span>Free</span> to find calls</p>
+      <p class="l-start__sub">$1 per application when Laura applies with you · first 3 free</p>
+      <ul class="l-price-card__list">{points.map((p) => <li><span class="l-studio__box" aria-hidden="true">✓</span><span>{p}</span></li>)}</ul>
+      <Cta href="/sign-up" label="Start free" />
+      <p class="l-start__fine">No card needed. Laura is a product of Genieart, Inc.</p>
+    </section>
+    <section class="l-card l-start__in" data-rise>
+      <h2 class="l-start__h">Sign in</h2>
+      <p class="l-start__sub">Already have a studio? We email you a link. No password.</p>
+      <Cta href="/sign-in" tone="white" label="Sign in" />
+      <p class="l-start__fine"><a href="/pricing">See how pricing works</a></p>
+    </section>
+  </div>
+</Page>

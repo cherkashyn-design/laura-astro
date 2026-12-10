@@ -1,0 +1,35 @@
+---
+import { TOUR } from "../data/content";
+import HowArt from "./HowArt.astro";
+---
+<section class="l-tour" id="how" data-tour data-tour-active="0">
+  <div class="l-tour__track">
+    <div class="l-tour__pin" data-tour-pin>
+      <div class="l-tour__stage" aria-hidden="true" data-tour-stage>
+        {TOUR.steps.map((s, i) => (
+          <div class="l-tour__screen" data-screen={i}>
+            <HowArt name={s.art} />
+          </div>
+        ))}
+        <div class="l-tour__count" aria-hidden="true"><span data-tour-count>01</span> / {String(TOUR.steps.length).padStart(2, "0")}</div>
+      </div>
+      <div class="l-tour__side">
+        <header class="l-tour__head">
+          <h2 class="l-tour__h2" data-heading>{TOUR.title}</h2>
+        </header>
+        <ol class="l-tour__captions">
+          {TOUR.steps.map((s, i) => (
+            <li class="l-tour__caption" data-caption={i}>
+              <div class="l-tour__mobile-shot" aria-hidden="true" data-mobile-shot>
+                <HowArt name={s.art} />
+              </div>
+              <h3 class="l-tour__title"><span>{String(i + 1).padStart(2, "0")}</span>{s.title}</h3>
+              <p class="l-tour__body">{s.body}</p>
+              <span class="l-tour__progress" aria-hidden="true"></span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>

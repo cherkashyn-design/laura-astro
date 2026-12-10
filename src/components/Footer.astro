@@ -1,0 +1,38 @@
+---
+import { FOOTER } from "../data/content";
+import Cta from "./Cta.astro";
+const links = [
+  ["/sign-in", "Sign in"], ["/#how", "How it works"], ["/open-calls", "Open Calls"],
+  ["/blog", "Blog"], ["/pricing", "Pricing"], ["/#questions", "Questions"],
+  ["/privacy", "Your data"], ["/terms", "Terms"],
+];
+const word = "LAURA".split("");
+---
+<footer class="l-footer" data-footer>
+  <div class="l-footer__top">
+    <h2 class="l-footer__title" data-heading>{FOOTER.title[0]}<br />{FOOTER.title[1]}</h2>
+    <div class="l-footer__actions" data-rise>
+      <p class="l-footer__cta-line">{FOOTER.cta}</p>
+      <Cta href="/sign-up" tone="white" label="Start free" />
+    </div>
+    <nav class="l-footer__links" aria-label="Footer">
+      {links.map(([href, label]) => <a href={href} data-rise>{label}</a>)}
+    </nav>
+  </div>
+  <div class="l-footer__base">
+    <div class="l-footer__laura" data-footer-laura>
+      <img src="/laura/desk.png" alt="" width="932" height="1171" loading="lazy" />
+    </div>
+    <svg class="l-footer__word" viewBox="0 0 1000 350" aria-hidden="true" data-footer-word>
+      <text x="-25" y="344" textLength="1027" lengthAdjust="spacingAndGlyphs">{word.map((ch) => <tspan>{ch}</tspan>)}</text>
+    </svg>
+  </div>
+  <div class="l-footer__ticker" aria-hidden="true">
+    <div class="l-footer__ticker-track" data-marquee="-1">
+      {[0, 1, 2].map(() => (
+        <span class="l-footer__ticker-run">{FOOTER.marquee.map((w) => <span>{w}<i></i></span>)}</span>
+      ))}
+    </div>
+  </div>
+  <p class="l-footer__legal"><span>© 2026 {FOOTER.company}</span><span>Laura is a product of {FOOTER.company}</span><span>{FOOTER.line}</span></p>
+</footer>

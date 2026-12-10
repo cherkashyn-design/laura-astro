@@ -1,0 +1,98 @@
+/* Inner pages. Same scale as the landing: H1 uses the H2 size (Archivo caps), the lead, body, small and micro. */
+.l-page__main { padding: clamp(120px, 14vw, 180px) var(--l-wrap, var(--l-gutter)) var(--l-space-section, 96px); }
+.l-page__head { display: grid; gap: 20px; max-width: 920px; margin-bottom: var(--l-space-head, 56px); }
+.l-page__title {
+  margin: 0; font-family: var(--l-font-archivo), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 800; font-variation-settings: "wdth" 62; text-transform: uppercase;
+  font-size: var(--l-fs-h2); line-height: 0.9; letter-spacing: -0.005em;
+}
+.l-page__lead { margin: 0; max-width: 640px; font-size: var(--l-fs-lead); line-height: 1.35; color: var(--l-muted); }
+.l-crumbs { display: flex; flex-wrap: wrap; gap: 8px; font-size: var(--l-fs-small); color: var(--l-muted); }
+.l-crumbs a { color: inherit; text-decoration: none; }
+.l-crumbs a:hover { color: var(--l-ink); }
+.l-crumbs a:last-child { color: var(--l-ink); }
+
+/* Prose: legal pages and blog posts. */
+.l-prose { max-width: 720px; font-size: var(--l-fs-body); line-height: 1.6; color: #334155; }
+.l-prose > * + * { margin-top: 1em; }
+.l-prose h2 { margin: 2em 0 0; font-size: var(--l-fs-h3); font-weight: 400; line-height: 1.08; letter-spacing: -0.03em; color: var(--l-ink); }
+.l-prose h3 { margin: 1.6em 0 0; font-size: var(--l-fs-lead); font-weight: 500; line-height: 1.3; color: var(--l-ink); }
+.l-prose a { color: var(--l-blue); text-underline-offset: 3px; }
+.l-prose ul, .l-prose ol { padding-left: 1.2em; }
+.l-prose li + li { margin-top: 0.4em; }
+.l-prose strong { color: var(--l-ink); }
+.l-prose blockquote { margin-inline: 0; padding: 16px 20px; border-left: 2px solid var(--l-blue); background: var(--l-paper); border-radius: 0 12px 12px 0; }
+.l-prose table { width: 100%; border-collapse: collapse; font-size: var(--l-fs-small); }
+.l-prose th, .l-prose td { padding: 10px 8px; border-bottom: 1px solid var(--l-rule); text-align: left; vertical-align: top; }
+.l-prose th { font-size: var(--l-fs-micro); font-weight: 600; letter-spacing: 0.08em; color: var(--l-muted); }
+.l-prose code { font-size: 0.9em; }
+.l-prose hr { border: 0; border-top: 1px solid var(--l-rule); margin: 2em 0; }
+
+/* Soft card used across inner pages. */
+.l-card {
+  background: var(--l-paper); border: 1px solid var(--l-rule); border-radius: var(--l-radius);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -18px rgba(15, 23, 42, 0.18);
+}
+a.l-card { color: inherit; text-decoration: none; transition: translate 0.45s var(--l-out), box-shadow 0.45s var(--l-out); }
+@media (hover: hover) and (pointer: fine) {
+  a.l-card:hover { translate: 0 -6px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 24px 48px -28px rgba(15, 23, 42, 0.25); }
+}
+@media (prefers-reduced-motion: reduce) { a.l-card { transition: none; } }
+
+/* Pricing page: the landing's pricing section opens the page under the nav. */
+.l-page .l-page__main:has(.l-page-pricing) { padding-top: clamp(72px, 8vw, 112px); padding-inline: 0; padding-bottom: 0; }
+
+/* Legal pages: a sticky contents list beside the text on desktop. */
+.l-legal { display: grid; gap: 40px; }
+.l-legal__toc { display: none; }
+@media (min-width: 900px) {
+  .l-legal { grid-template-columns: 220px minmax(0, 720px); gap: 64px; }
+  .l-legal__toc { display: grid; align-content: start; gap: 10px; position: sticky; top: 96px; font-size: var(--l-fs-small); }
+  .l-legal__toc a { color: var(--l-muted); text-decoration: none; transition: color 0.2s; }
+  .l-legal__toc a:hover { color: var(--l-ink); }
+}
+.l-legal .l-prose section > h2 { margin-top: 0; }
+.l-legal .l-prose section + section { margin-top: 2.4em; }
+.l-legal__note { color: var(--l-muted); }
+.l-legal__links { display: flex; gap: 24px; padding-top: 20px; border-top: 1px solid var(--l-rule); font-size: var(--l-fs-small); }
+
+/* Sign in / sign up. */
+.l-auth { display: grid; gap: 40px; align-items: end; max-width: 1080px; margin: 0 auto; min-height: calc(100svh - 260px); }
+@media (min-width: 900px) { .l-auth { grid-template-columns: minmax(0, 520px) 1fr; gap: 64px; } }
+.l-auth__card { display: grid; gap: 20px; padding: clamp(24px, 3vw, 40px); align-self: center; }
+.l-auth__form { display: grid; gap: 16px; margin-top: 8px; }
+.l-field { display: grid; gap: 8px; font-size: var(--l-fs-small); color: var(--l-muted); }
+.l-field input {
+  height: 48px; padding: 0 16px; border: 1px solid var(--l-rule); border-radius: 999px; background: #fff;
+  font: inherit; font-size: var(--l-fs-body); color: var(--l-ink); outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+}
+.l-field input:hover { border-color: #cbd5e1; }
+.l-field input:focus-visible { border-color: var(--l-blue); box-shadow: 0 0 0 3px rgba(20, 60, 250, 0.12); }
+.l-auth__submit {
+  height: 48px; border: 0; border-radius: 999px; background: var(--l-blue); color: #fff; cursor: pointer;
+  font: inherit; font-size: var(--l-fs-small); font-weight: 500; transition: background 0.3s, translate 0.2s;
+}
+.l-auth__submit:hover { background: var(--l-ink); }
+.l-auth__submit:active { translate: 0 1px; }
+.l-auth__submit:focus-visible { outline: 2px solid var(--l-blue); outline-offset: 3px; }
+.l-auth__status { margin: 0; font-size: var(--l-fs-small); color: var(--l-muted); }
+.l-auth__switch, .l-auth__fine { margin: 0; font-size: var(--l-fs-small); color: var(--l-muted); }
+.l-auth__switch a, .l-start__fine a, .l-notfound__link, .l-legal__links a { color: var(--l-blue); text-underline-offset: 3px; }
+.l-auth__laura { display: none; }
+@media (min-width: 900px) {
+  .l-auth__laura { display: flex; justify-content: center; align-self: end; }
+  .l-auth__laura img { width: auto; max-height: min(560px, 62vh); }
+}
+
+/* Get started. */
+.l-start { display: grid; gap: 24px; }
+@media (min-width: 900px) { .l-start { grid-template-columns: 3fr 2fr; align-items: start; } }
+.l-start > section { display: grid; gap: 16px; justify-items: start; padding: clamp(24px, 3vw, 36px); }
+.l-start__h { margin: 0; font-size: var(--l-fs-h3); font-weight: 400; line-height: 1.08; letter-spacing: -0.03em; }
+.l-start__price { margin: 0; font-size: var(--l-fs-lead); color: var(--l-muted); }
+.l-start__price span { font-size: var(--l-fs-num); line-height: 0.9; letter-spacing: -0.04em; color: var(--l-ink); margin-right: 8px; }
+.l-start__sub, .l-start__fine { margin: 0; font-size: var(--l-fs-small); color: var(--l-muted); }
+.l-start .l-price-card__list { width: 100%; }
+
+/* 404. */
+.l-notfound { display: flex; flex-wrap: wrap; align-items: center; gap: 24px; font-size: var(--l-fs-small); }

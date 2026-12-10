@@ -1,0 +1,18 @@
+---
+/** "Get calls like this every Monday". The source posts to a server action; this static site has none yet,
+    so the form has no action and the button does nothing until one is wired. */
+interface Props { title: string; body: string; mediums?: string[]; button?: string }
+const { title, body, mediums = [], button = "Send me calls" } = Astro.props;
+---
+<section class="oc-sub l-card" aria-labelledby="oc-sub-title" data-rise>
+  <div class="oc-sub__text">
+    <h3 id="oc-sub-title" class="oc-sub__title">{title}</h3>
+    <p class="oc-sub__body">{body}</p>
+  </div>
+  <form class="oc-sub__form" onsubmit="return false">
+    <input type="hidden" name="mediums" value={mediums.join(",")} />
+    <input class="oc-sub__input" name="email" type="email" required autocomplete="email" aria-label="Your email" placeholder="you@yourstudio.com" />
+    <button class="l-pill l-pill--solid oc-sub__button" type="submit">{button}</button>
+  </form>
+  <p class="oc-sub__fine">One email a week. Laura asks you to confirm first. Unsubscribe any time.</p>
+</section>

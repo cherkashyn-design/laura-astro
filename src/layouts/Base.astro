@@ -1,0 +1,33 @@
+---
+import Seo from "../components/Seo.astro";
+import Analytics from "../components/Analytics.astro";
+import "@fontsource-variable/geist";
+import "@fontsource-variable/archivo/wdth.css";
+import "../styles/laura.css";
+import "../styles/motion.css";
+import "../styles/pages.css";
+
+interface Props { title: string; description?: string }
+const { title, description } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" />
+    <Seo title={title} description={description} noindex={import.meta.env.PUBLIC_NOINDEX === "1"} />
+    <Analytics />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+<style is:global>
+  :root {
+    --font-geist-sans: "Geist Variable";
+    --l-font-archivo: "Archivo Variable";
+  }
+  html, body { margin: 0; background: #f7f5f0; }
+  *, *::before, *::after { box-sizing: border-box; }
+</style>

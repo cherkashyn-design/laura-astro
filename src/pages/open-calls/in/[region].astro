@@ -1,0 +1,12 @@
+---
+/** /open-calls/in/<region>: calls by where they are. Only regions with calls in the snapshot. */
+import ListView from "../../../components/open-calls/ListView.astro";
+import { hasCalls, REGION_PAGES } from "../../../components/open-calls/lib";
+
+export function getStaticPaths() {
+  const now = new Date();
+  return REGION_PAGES.filter((p) => hasCalls(p, now)).map((page) => ({ params: { region: page.slug }, props: { page } }));
+}
+const { page } = Astro.props;
+---
+<ListView page={page} />

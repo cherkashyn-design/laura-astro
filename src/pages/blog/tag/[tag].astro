@@ -1,0 +1,33 @@
+---
+/** /blog/tag/<tag>: every published post with the tag. */
+import Page from "../../../layouts/Page.astro";
+import PostCard from "../../../components/blog/PostCard.astro";
+import TagChips from "../../../components/blog/TagChips.astro";
+import BlogCta from "../../../components/blog/BlogCta.astro";
+import { allTags, postsWithTag, publishedPosts, tagPath, type Post, type Tag } from "../../../components/blog/posts";
+import "../../../styles/blog.css";
+
+export async function getStaticPaths() {
+  const posts = await publishedPosts();
+  const tags = allTags(posts);
+  return tags.map((tag) => ({ params: { tag: tag.slug }, props: { tag, tags, posts: postsWithTag(posts, tag.slug) } }));
+}
+
+interface Props { tag: Tag; tags: Tag[]; posts: Post[] }
+const { tag, tags, posts } = Astro.props;
+const count = posts.length === 1 ? "1 guide" : `${posts.length} guides`;
+---
+<Page
+  title={`${tag.label}: guides from the Laura blog`}
+  description={`${tag.count === 1 ? "A guide" : `${tag.count} guides`} on ${tag.label.toLowerCase()} for artists and designers who apply to open calls, residencies, grants and prizes.`}
+  active="Blog"
+  heading={[tag.label]}
+  lead={`${count} on ${tag.label.toLowerCase()} from Laura.`}
+  crumbs={[{ href: "/", label: "Laura" }, { href: "/blog", label: "Blog" }, { href: tagPath(tag.slug), label: tag.label }]}
+>
+  <div class="bl">
+    <TagChips tags={tags} active={tag.slug} />
+    <ol class="bl-grid">{posts.map((p) => <PostCard post={p} />)}</ol>
+    <BlogCta slug={`tag-${tag.slug}`} />
+  </div>
+</Page>

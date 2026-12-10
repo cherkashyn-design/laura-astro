@@ -1,0 +1,12 @@
+---
+/** /open-calls/closing/<month-year>: calls closing in one of the next twelve months (from build time). */
+import ListView from "../../../components/open-calls/ListView.astro";
+import { hasCalls, monthPages } from "../../../components/open-calls/lib";
+
+export function getStaticPaths() {
+  const now = new Date();
+  return monthPages(now).filter((p) => hasCalls(p, now)).map((page) => ({ params: { month: page.slug }, props: { page } }));
+}
+const { page } = Astro.props;
+---
+<ListView page={page} />

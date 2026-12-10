@@ -1,0 +1,75 @@
+---
+/** /blog/<slug>: one published post, with its table of contents, FAQ and related posts. */
+import { render } from "astro:content";
+import Page from "../../layouts/Page.astro";
+import PostCard from "../../components/blog/PostCard.astro";
+import BlogCta from "../../components/blog/BlogCta.astro";
+import { blogComponents } from "../../components/blog/mdx-components";
+import { hasCta, longDay, publishedPosts, readingTime, relatedPosts, slugify, tagLabel, tagPath, type Post } from "../../components/blog/posts";
+import "../../styles/blog.css";
+
+export async function getStaticPaths() {
+  const posts = await publishedPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post, posts } }));
+}
+
+interface Props { post: Post; posts: Post[] }
+const { post, posts } = Astro.props;
+const { title, description, date, updated, author, tags, cover, faq } = post.data;
+const { Content, headings } = await render(post);
+const toc = [...headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, text: h.text })), ...(faq?.length ? [{ id: "questions", text: "Questions" }] : [])];
+const related = relatedPosts(post, posts);
+---
+<Page
+  title={title}
+  description={description}
+  active="Blog"
+  heading={[title]}
+  lead={description}
+  crumbs={[{ href: "/", label: "Laura" }, { href: "/blog", label: "Blog" }, { href: `/blog/${post.id}`, label: title }]}
+>
+  <Fragment slot="head">
+    <p class="bl-byline">
+      <span>By {author}</span>
+      <span aria-hidden="true">·</span>
+      <time datetime={date}>{longDay(date)}</time>
+      {updated && updated !== date && (<><span aria-hidden="true">·</span><span>Updated <time datetime={updated}>{longDay(updated)}</time></span></>)}
+      <span aria-hidden="true">·</span>
+      <span>{readingTime(post.body)} min read</span>
+    </p>
+    {tags.length > 0 && <ul class="bl-tags">{tags.map((t) => <li><a href={tagPath(slugify(t))} class="bl-chip">{tagLabel(t)}</a></li>)}</ul>}
+  </Fragment>
+  <article class="bl bl-post">
+    {cover && <img class="bl-cover" src={cover} alt="" data-rise />}
+    <div class="bl-layout">
+      {toc.length >= 2 && (
+        <aside class="bl-layout__side">
+          <details class="bl-toc bl-toc--phone">
+            <summary>On this page</summary>
+            <ol>{toc.map((t) => <li><a href={`#${t.id}`}>{t.text}</a></li>)}</ol>
+          </details>
+          <nav class="bl-toc bl-toc--desk" aria-label="On this page">
+            <p class="bl-toc__name">On this page</p>
+            <ol>{toc.map((t) => <li><a href={`#${t.id}`}>{t.text}</a></li>)}</ol>
+          </nav>
+        </aside>
+      )}
+      <div class="l-prose bl-prose">
+        <Content components={blogComponents} />
+        {faq?.length && (
+          <section class="bl-faq" aria-labelledby="questions">
+            <h2 id="questions">Questions</h2>
+            <dl>{faq.map((f) => <div class="bl-faq__item"><dt>{f.q}</dt><dd>{f.a}</dd></div>)}</dl>
+          </section>
+        )}
+        {!hasCta(post.body) && <BlogCta slug={post.id} />}
+      </div>
+    </div>
+  </article>
+  {related.length > 0 && (
+    <section class="bl bl-related" aria-labelledby="related-title">
+      <h2 id="related-title" class="bl-h2" data-rise>Read next</h2>
+      <ol class="bl-grid">{related.map((p) => <PostCard post={p} />)}</ol>
+    </section>
+  )}
+</Page>

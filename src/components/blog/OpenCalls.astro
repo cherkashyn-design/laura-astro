@@ -1,0 +1,26 @@
+---
+/**
+ * <OpenCalls type medium limit title />: calls closing soonest that match, from the Open Calls snapshot
+ * (src/data/open-calls.json), as the app does from its live pool.
+ */
+import { openCallsListPath } from "./posts";
+import CallCard from "../open-calls/CallCard.astro";
+import { POOL, listCalls } from "../open-calls/lib";
+import "../../styles/open-calls.css";
+
+interface Props { type?: string; medium?: string; limit?: number; title?: string }
+const { type, medium, limit = 3, title = "Open calls closing soon" } = Astro.props;
+const href = openCallsListPath({ type, medium });
+const now = new Date();
+const typeKey = type?.replace(/ies$/, "y").replace(/s$/, "");
+const { open } = listCalls(POOL, (c) => (!type || c.type === type || c.type === typeKey) && (!medium || c.mediums.includes(medium)), now);
+const calls = open.slice(0, limit);
+---
+<section class="bl-calls" aria-label={title}>
+  <div class="bl-calls__head">
+    <h3 class="bl-calls__title">{title}</h3>
+    <a href={href} class="bl-calls__all">See all →</a>
+  </div>
+  {calls.length ? <ul class="oc-grid bl-calls__grid">{calls.map((c) => <CallCard call={c} now={now} />)}</ul>
+    : <p class="bl-calls__empty"><a href={href}>See the list of open calls →</a></p>}
+</section>

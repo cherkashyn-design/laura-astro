@@ -1,0 +1,136 @@
+---
+/**
+ * "How it works" art: close-ups of single parts of Laura's studio, built in HTML so they stay sharp and can move.
+ * data-a picks the entrance (in, pop, slide, fill, tick, toast); --d is its place in the sequence. motion.ts turns
+ * these into one timeline per step, scrubbed by the pinned scroll on desktop and played on view on phones.
+ */
+export type ArtName = "sources" | "match" | "apply" | "deadlines";
+interface Props { name: ArtName }
+const { name } = Astro.props;
+const d = (n: number) => `--d: ${n}`;
+
+const sources = ["Foundation websites", "Festival pages", "Residency programmes", "Arts council PDFs", "Newsletters"];
+const checks = ["AI & generative: your medium", "Open worldwide", "No entry fee", "Closes in 9 days"];
+const fields = [
+  { label: "Artist statement", n: 2, lines: [1, 0.8] },
+  { label: "Proposal · 500 words", n: 4, lines: [1, 0.95, 0.6] },
+];
+// December 2026 starts on a Tuesday; today is the 5th.
+const due: Record<number, { name: string; tone: "pink" | "sky" }> = {
+  9: { name: "Signal/Noise 2027", tone: "pink" },
+  14: { name: "Prix Ars Algorithmica", tone: "sky" },
+  19: { name: "Monolith Dome Lab", tone: "sky" },
+  28: { name: "Northlight Grant", tone: "pink" },
+};
+const dueKeys = Object.keys(due);
+const days = Array.from({ length: 35 }, (_, i) => {
+  const day = i >= 1 && i <= 31 ? i : null;
+  const m = day ? due[day] : undefined;
+  const cls = ["l-art__day", day === 5 && "is-today", m && `is-due is-${m.tone}`, !day && "is-off"].filter(Boolean).join(" ");
+  return { day, m, cls, order: m ? 1 + dueKeys.indexOf(String(day)) : 0 };
+});
+const check = `<svg viewBox="0 0 16 16" class="l-art__check" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>`;
+---
+{name === "sources" && (
+  <div class="l-art l-art--sources">
+    <ul class="l-art__sources">
+      {sources.map((s, i) => <li data-a="slide" style={d(i)}><i></i>{s}</li>)}
+    </ul>
+    <svg class="l-art__flow" viewBox="0 0 60 120" preserveAspectRatio="none" aria-hidden="true" data-a="flow" style={d(3)}>
+      {[10, 35, 60, 85, 110].map((y) => <path d={`M0 ${y} C30 ${y} 30 60 60 60`} />)}
+    </svg>
+    <div class="l-art__card l-art__found" data-a="pop" style={d(4)}>
+      <div class="l-art__row">
+        <span class="l-art__live"><i></i>Searching</span>
+        <svg viewBox="0 0 24 24" class="l-art__clock" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path class="l-art__hand" d="M12 12V6" /></svg>
+      </div>
+      <b class="l-art__big"><span data-a="count" data-to="14" style={d(5)}>+14</span> <small>new calls today</small></b>
+      <span class="l-art__muted">Last checked 2 min ago</span>
+      <div class="l-art__mini" data-a="in" style={d(6)}><em class="l-art__tag">Commission</em>Signal/Noise 2027</div>
+      <div class="l-art__mini" data-a="in" style={d(7)}><em class="l-art__tag">Grant</em>Northlight Grant</div>
+      <div class="l-art__mini" data-a="in" style={d(8)}><em class="l-art__tag">Residency</em>Monolith Dome Lab</div>
+    </div>
+  </div>
+)}
+{name === "match" && (
+  <div class="l-art l-art--match">
+    <div class="l-art__card l-art__profile" data-a="in" style={d(0)}>
+      <span class="l-art__avatar"></span>
+      <span><b>Your profile</b><span class="l-art__muted">AI &amp; generative · Berlin · mid-career</span></span>
+    </div>
+    <div class="l-art__card l-art__call" data-a="pop" style={d(1)}>
+      <div class="l-art__row">
+        <span><em class="l-art__tag">Award</em><b class="l-art__title">Prix Ars Algorithmica</b><span class="l-art__muted">Kepler Hall Media Foundation · Linz</span></span>
+        <span class="l-art__ring">
+          <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" /><circle class="l-art__ring-fill" cx="20" cy="20" r="16" pathLength="100" data-a="ring" style={d(2)} /></svg>
+          <b data-a="count" data-to="93" style={d(2)}>93</b>
+        </span>
+      </div>
+      <ul class="l-art__checks">
+        {checks.map((c, i) => <li data-a="tick" style={d(3 + i)}><Fragment set:html={check} />{c}</li>)}
+      </ul>
+    </div>
+    <div class="l-art__card l-art__held" data-a="held" style={d(8)}>
+      <span class="l-art__muted">Held back</span>
+      <b>Oil Painting Prize 2027</b>
+      <span class="l-art__muted">Painting only, not your medium</span>
+    </div>
+  </div>
+)}
+{name === "apply" && (
+  <div class="l-art l-art--apply">
+    <div class="l-art__chat">
+      <div class="l-art__msg" data-a="in" style={d(0)}>
+        <span class="l-art__who">✱ Laura</span>
+        I drafted your proposal from your statement. Which version of Latent Heritage should I send?
+      </div>
+      <div class="l-art__msg l-art__msg--you" data-a="in" style={d(3)}>The 8-channel one.</div>
+      <div class="l-art__msg" data-a="in" style={d(5)}>
+        <span class="l-art__who">✱ Laura</span>
+        Done. I only need an installation photo.
+      </div>
+    </div>
+    <div class="l-art__card l-art__form" data-a="pop" style={d(1)}>
+      <span class="l-art__muted">Signal/Noise 2027 · Form</span>
+      {fields.map((f) => (
+        <div class="l-art__field">
+          <span class="l-art__label">{f.label}<em data-a="pop" style={d(f.n + f.lines.length)}>Drafted by Laura</em></span>
+          {f.lines.map((w, i) => <span class="l-art__line" style={`width: ${w * 100}%`}><i data-a="fill" style={d(f.n + i * 0.6)}></i></span>)}
+        </div>
+      ))}
+      <div class="l-art__field">
+        <span class="l-art__label">Works</span>
+        <span class="l-art__chips"><em data-a="pop" style={d(6)}>Latent Heritage · 8-ch</em><em data-a="pop" style={d(7)}>Tidal Index</em></span>
+      </div>
+      <div class="l-art__progress">
+        <span>5 of 6 answers ready</span>
+        <span class="l-art__bar"><i data-a="fill" style={d(8)}></i></span>
+      </div>
+    </div>
+  </div>
+)}
+{name === "deadlines" && (
+  <div class="l-art l-art--deadlines">
+    <div class="l-art__card l-art__cal" data-a="in" style={d(0)}>
+      <div class="l-art__row"><b>December</b><span class="l-art__muted">4 deadlines</span></div>
+      <div class="l-art__week">{["M", "T", "W", "T", "F", "S", "S"].map((w) => <span>{w}</span>)}</div>
+      <div class="l-art__days">
+        {days.map((x) => <span class={x.cls} data-a={x.m ? "pop" : undefined} style={x.m ? d(x.order) : undefined}>{x.day}</span>)}
+      </div>
+    </div>
+    <div class="l-art__stack">
+      <div class="l-art__card l-art__toast" data-a="toast" style={d(6)}>
+        <svg viewBox="0 0 24 24" class="l-art__bell" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></svg>
+        <span><b>Signal/Noise closes in 4 days</b><span class="l-art__muted">Your application is ready to review</span></span>
+      </div>
+      <ul class="l-art__card l-art__next" data-a="in" style={d(1.5)}>
+        {Object.entries(due).map(([day, m], i) => (
+          <li data-a="slide" style={d(2 + i)}>
+            <span class={`l-art__date is-${m.tone}`}>{day}<small>Dec</small></span>
+            <span><b>{m.name}</b><span class="l-art__muted">{Number(day) - 5} days left</span></span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+)}

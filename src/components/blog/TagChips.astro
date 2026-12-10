@@ -1,0 +1,20 @@
+---
+import { BLOG_PATH, tagPath, type Tag } from "./posts";
+
+interface Props { tags: Tag[]; active?: string }
+const { tags, active } = Astro.props;
+---
+{tags.length > 0 && (
+  <nav class="bl-chips" aria-label="Topics" data-rise>
+    <ul>
+      <li><a href={BLOG_PATH} class:list={["bl-chip", !active && "is-active"]} aria-current={active ? undefined : "page"}>All</a></li>
+      {tags.map((t) => (
+        <li>
+          <a href={tagPath(t.slug)} class:list={["bl-chip", active === t.slug && "is-active"]} aria-current={active === t.slug ? "page" : undefined}>
+            {t.label}<span>{t.count}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}

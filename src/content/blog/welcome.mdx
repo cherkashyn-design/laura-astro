@@ -1,0 +1,66 @@
+---
+title: "How Laura's blog works: every component in one post"
+description: "A test post that uses every blog component: live open calls, a stat, a callout, before and after examples, a checklist, a table and the CTA."
+date: 2026-12-06
+updated: 2026-12-07
+author: Laura
+tags: [Open calls, Applications, Residencies]
+faq:
+  - q: Why is this post a draft?
+    a: It exists to test the blog's components. Drafts are left out of the hub, the sitemap and the feed, and open only in development with ?preview=1.
+  - q: Where do the open calls below come from?
+    a: From Laura's public open-call pool, the same list as asklaura.work/open-calls, refreshed a few times a day.
+draft: true
+---
+
+This post is a test bed. It uses every component a blog post can use, so the pages can be checked before the real guides arrive. Read [the open calls](/open-calls) or the [MDX docs](https://mdxjs.com) for more.
+
+## Open calls closing soon
+
+The list below is live. It shows open residencies for digital artists, closing soonest first.
+
+<OpenCalls type="residency" medium="digital" limit={6} title="Residencies closing soon" />
+
+## What the numbers say
+
+<Stat value="56 of 123" label="calls with a known entry fee are free to enter" source="Laura's open-call pool, 6 Dec 2026" />
+
+Most calls that state a fee charge nothing. The ones that do usually charge between $15 and $50.
+
+<Callout title="Read the whole call">
+Fees, eligibility and the deadline's time zone are often in the PDF, not on the web page. Laura reads both.
+</Callout>
+
+## Before and after
+
+A project description gets better when it says what the work is, where it goes and what the money pays for.
+
+<Example title="Before">
+My practice explores the intersection of technology and nature through immersive experiences.
+</Example>
+
+<Example title="After">
+A 12-minute projection of wind data from the Bay, shown on the gallery's north wall. The grant pays for a second projector and two weeks of install.
+</Example>
+
+## Before you send
+
+<Checklist items={["Read the eligibility twice", "Check the deadline's time zone", "Name files the way the call asks", "Keep a copy of every answer"]} />
+
+| Call type | Typical fee | Typical award |
+| --- | --- | --- |
+| Residency | Often free | Studio, housing, sometimes a stipend |
+| Prize | $15–$50 | Cash and a show |
+| Grant | Free | Project money |
+
+> A quote looks like this: quiet, with a hairline on the left.
+
+### A smaller heading
+
+Smaller headings stay out of the table of contents.
+
+<CTA />
+
+## One more section
+
+The CTA above is placed by hand, so the page does not add a second one at the end.

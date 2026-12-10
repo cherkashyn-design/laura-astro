@@ -1,0 +1,15 @@
+---
+/** Thin line props in Laura's drawing style: 1.5px blue strokes, square corners. */
+export type IconName = "search" | "check" | "pen" | "calendar" | "frame" | "arrow" | "clock";
+interface Props { name: IconName; class?: string }
+const { name, class: cls } = Astro.props;
+---
+<svg viewBox="0 0 48 48" class={cls} fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" data-icon>
+  {name === "search" && <><circle cx="21" cy="21" r="11" /><path d="M29 29l10 10" /></>}
+  {name === "check" && <><rect x="8" y="8" width="32" height="32" /><path d="M15 25l6 6 12-14" /></>}
+  {name === "pen" && <><path d="M10 38l4-11L33 8l7 7-19 19z" /><path d="M29 12l7 7" /><path d="M10 38l11-4" /></>}
+  {name === "calendar" && <><rect x="6" y="9" width="36" height="32" /><path d="M6 17h36M18 17v24M30 17v24M6 29h36" /><path d="M20 20l8 7M28 20l-8 7" /></>}
+  {name === "frame" && <><rect x="7" y="7" width="34" height="34" /><rect x="13" y="13" width="22" height="22" /><circle cx="24" cy="24" r="6" /></>}
+  {name === "arrow" && <path d="M14 34L34 14M18 14h16v16" />}
+  {name === "clock" && <><circle cx="24" cy="24" r="16" /><path d="M24 14v10l7 5" /></>}
+</svg>

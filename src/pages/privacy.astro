@@ -1,0 +1,5 @@
+---
+import LegalPage from "../components/LegalPage.astro";
+import { PRIVACY } from "../data/content";
+---
+<LegalPage title="Your data" heading={["Your data", "in Laura"]} lead={PRIVACY.lead} sections={PRIVACY.sections} note={PRIVACY.company} links={[{ href: "/terms", label: "Terms of service" }, { href: "/", label: "Back to Laura" }]} />

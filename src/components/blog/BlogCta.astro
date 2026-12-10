@@ -1,0 +1,13 @@
+---
+/** The standard box: "Laura reads the call and prepares the application. Check if you can apply". <CTA /> in a post. */
+import Cta from "../Cta.astro";
+import { ctaHref } from "./posts";
+
+interface Props { slug?: string }
+// In a post body the slug comes from the address (/blog/<slug>).
+const slug = Astro.props.slug ?? Astro.url.pathname.replace(/\/+$/, "").split("/").pop() ?? "blog";
+---
+<aside class="bl-cta l-card" aria-label="Check if you can apply" data-rise>
+  <p class="bl-cta__text">Laura reads the call and prepares the application.</p>
+  <Cta href={ctaHref(slug)} label="Check if you can apply" />
+</aside>

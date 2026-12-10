@@ -1,0 +1,67 @@
+---
+/**
+ * The head metadata for one page: title, description, canonical link, share
+ * cards and the site's structured data. Site-wide values come from
+ * `site.config.ts`; the site's address comes from `site` in the Astro config.
+ */
+import { siteConfig } from "../site.config";
+
+interface Props {
+  /** The page's title. Pass the site name itself on the home page. */
+  title: string;
+  /** The page's description. Defaults to the site's. */
+  description?: string;
+  /** The page's share card image: a path under `public/` or a full address. Defaults to the site's. */
+  image?: string;
+  /** The Open Graph type of the page. */
+  type?: "website" | "article";
+  /** True keeps the page out of search results. */
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = siteConfig.description,
+  image = siteConfig.ogImage,
+  type = "website",
+  noindex = false,
+} = Astro.props;
+
+const base = Astro.site ?? new URL(Astro.url.origin);
+const pageTitle = title === siteConfig.name ? siteConfig.name : `${title} | ${siteConfig.name}`;
+const canonical = new URL(Astro.url.pathname, base).href;
+const imageUrl = new URL(image, base).href;
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: siteConfig.name,
+  url: new URL("/", base).href,
+  ...(siteConfig.social.length > 0 ? { sameAs: siteConfig.social } : {}),
+};
+// "<" is escaped so that no value can close the script element.
+const structuredJson = JSON.stringify(structuredData).replace(/</g, "\\u003c");
+// Open Graph writes a locale with an underscore: "en-GB" becomes "en_GB".
+const ogLocale = siteConfig.locale.replace("-", "_");
+---
+
+<title>{pageTitle}</title>
+{description && <meta name="description" content={description} />}
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex" />}
+
+<meta property="og:title" content={pageTitle} />
+{description && <meta property="og:description" content={description} />}
+<meta property="og:image" content={imageUrl} />
+<meta property="og:type" content={type} />
+<meta property="og:url" content={canonical} />
+<meta property="og:site_name" content={siteConfig.name} />
+<meta property="og:locale" content={ogLocale} />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={pageTitle} />
+{description && <meta name="twitter:description" content={description} />}
+<meta name="twitter:image" content={imageUrl} />
+{siteConfig.twitterHandle && <meta name="twitter:site" content={siteConfig.twitterHandle} />}
+
+<script type="application/ld+json" set:html={structuredJson} />

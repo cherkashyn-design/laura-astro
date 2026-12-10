@@ -1,0 +1,20 @@
+---
+import { longDay, postPath, readingTime, tagLabel, type Post } from "./posts";
+
+interface Props { post: Post; featured?: boolean }
+const { post, featured = false } = Astro.props;
+const { title, description, date, cover, tags } = post.data;
+---
+<li class:list={[featured && "bl-feature"]} data-rise>
+  <a href={postPath(post.id)} class:list={["bl-card l-card", featured && "bl-card--feature", cover && "bl-card--img"]}>
+    {cover && <img class="bl-card__img" src={cover} alt="" loading={featured ? "eager" : "lazy"} decoding="async" />}
+    <span class="bl-card__text">
+      <span class="bl-card__title">{title}</span>
+      <span class="bl-card__desc">{description}</span>
+      <span class="bl-card__foot">
+        <span class="bl-meta"><time datetime={date}>{longDay(date)}</time><span aria-hidden="true">·</span><span>{readingTime(post.body)} min read</span></span>
+        {tags.length > 0 && <span class="bl-card__tags">{tags.slice(0, 3).map(tagLabel).join(" · ")}</span>}
+      </span>
+    </span>
+  </a>
+</li>

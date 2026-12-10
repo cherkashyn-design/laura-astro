@@ -1,0 +1,27 @@
+---
+/** One call as a card: the landing's open-calls card (.l-call in laura.css), as a link to the call's page. */
+import { awardText, countdown, feeText, mediumList, typeLabel, whereText, type PublicCall } from "./lib";
+interface Props { call: PublicCall; now: Date }
+const { call, now } = Astro.props;
+const left = countdown(call, now);
+const fee = feeText(call.fee, call.feeCurrency) ?? "See the call";
+---
+<li class="oc-grid__item" data-rise>
+  <a href={`/open-calls/${call.slug}`} class:list={["l-call", "oc-call", { "is-closed": left.closed }]}>
+    <span class="l-call__top">
+      <span class="l-pill l-pill--ghost l-pill--sm">{typeLabel(call.type)}</span>
+      <span class="l-call__loc oc-call__loc">{whereText(call)}</span>
+    </span>
+    <span class="l-call__title oc-call__title">{call.title}</span>
+    <span class="l-call__org oc-call__org">{call.organiser}</span>
+    <dl class="l-call__meta">
+      <div><dt>Award</dt><dd class="oc-call__clip">{awardText(call)}</dd></div>
+      <div><dt>Entry</dt><dd>{fee}</dd></div>
+      {call.mediums.length > 0 && <div><dt>For</dt><dd>{mediumList(call.mediums)}</dd></div>}
+    </dl>
+    <span class="l-call__deadline">
+      <span class="l-call__days">{left.big}</span>
+      <span class="l-call__left">{left.small.map((l, i) => <>{i > 0 && <br />}{l}</>)}</span>
+    </span>
+  </a>
+</li>

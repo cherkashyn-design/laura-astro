@@ -1,0 +1,10 @@
+---
+import Page from "../layouts/Page.astro";
+import Cta from "../components/Cta.astro";
+---
+<Page title="Page not found" heading={["Nothing", "on this page"]} lead="Laura read the whole address twice. It isn’t here. Try the open calls, or go back to the start.">
+  <div class="l-notfound" data-rise>
+    <Cta href="/" label="Back to Laura" />
+    <a class="l-notfound__link" href="/open-calls">Browse open calls</a>
+  </div>
+</Page>

@@ -1,0 +1,35 @@
+---
+import Cta from "./Cta.astro";
+interface Props { active?: string }
+const { active } = Astro.props;
+const MENU = [
+  { href: "/#how", label: "How it works" },
+  { href: "/pricing", label: "Pricing" },
+  { href: "/#questions", label: "Questions" },
+  { href: "/open-calls", label: "Open Calls" },
+  { href: "/blog", label: "Blog" },
+];
+---
+<header class="l-nav" data-nav>
+  <nav class="l-nav__left" aria-label="Sections">
+    {MENU.map((m) => <a href={m.href} class={`l-pill ${active === m.label ? "l-pill--solid" : "l-pill--ghost"}`} aria-current={active === m.label ? "page" : undefined}>{m.label}</a>)}
+  </nav>
+  <a href="/" class="l-nav__mark" aria-label="Laura home">Laura</a>
+  <div class="l-nav__right">
+    <Cta href="/sign-up" label="Start free" />
+    <details class="l-menu" data-menu>
+      <summary class="l-pill l-pill--ghost l-pill--sm l-menu__toggle" aria-label="Menu">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <path class="l-menu__line l-menu__line--1" d="M4 7h16" />
+          <path class="l-menu__line l-menu__line--2" d="M4 12h16" />
+          <path class="l-menu__line l-menu__line--3" d="M4 17h16" />
+        </svg>
+      </summary>
+      <div class="l-menu__backdrop" aria-hidden="true" data-menu-close></div>
+      <nav class="l-menu__card" aria-label="Menu">
+        {MENU.map((m) => <a href={m.href} data-menu-close>{m.label}</a>)}
+        <a href="/sign-in" data-menu-close>Sign in</a>
+      </nav>
+    </details>
+  </div>
+</header>

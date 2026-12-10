@@ -1,0 +1,21 @@
+---
+import { JOBS } from "../data/content";
+import Heading from "./Heading.astro";
+---
+<section class="l-jobs" data-jobs aria-labelledby="l-jobs-title">
+  <div class="l-jobs__head"><Heading lines={JOBS.title} id="l-jobs-title" /></div>
+  <ol class="l-jobs__grid">
+    {JOBS.items.map((j, i) => (
+      <li class="l-job" data-card>
+        <div class="l-job__art" data-card-art>
+          <img src={j.img} alt={j.alt} width={j.width} height={j.height} loading="lazy" />
+        </div>
+        <div class="l-job__caption">
+          <span class="l-job__num">{String(i + 1).padStart(2, "0")}</span>
+          <h3 class="l-job__title">{j.title}</h3>
+          <p class="l-job__body">{j.body}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>

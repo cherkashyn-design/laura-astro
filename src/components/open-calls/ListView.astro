@@ -1,0 +1,68 @@
+---
+/** A list page of the directory: hub, type, medium, region or month. Open calls closing soonest first, then the
+    ones that closed in the last 60 days. One page of up to 30 cards; the rest of the pool is on the other lists. */
+import Page from "../../layouts/Page.astro";
+import Cta from "../Cta.astro";
+import CallCard from "./CallCard.astro";
+import SubscribeBox from "./SubscribeBox.astro";
+import { BASE_PATH, chipGroups, crumbsFor, HUB, isClosed, listCalls, PER_PAGE, POOL, type ListPage } from "./lib";
+import "../../styles/open-calls.css";
+
+interface Props { page: ListPage }
+const { page } = Astro.props;
+const now = new Date();
+const { open, all } = listCalls(POOL, page.matches, now);
+const calls = all.slice(0, PER_PAGE);
+const totalOpen = POOL.filter((c) => !isClosed(c, now)).length;
+const chips = chipGroups(POOL, page, now);
+const isHub = page.path === HUB.path;
+const description = `${page.blurb} ${open.length} open now.`;
+---
+<Page title={page.title} description={description} active="Open Calls" heading={[page.title]} lead={page.blurb} crumbs={crumbsFor(page)}>
+  <p slot="head" class="oc-count">
+    <span class="l-pill l-pill--pink l-pill--sm">Checked by Laura</span>
+    <span>{totalOpen} open calls{!isHub && ` · ${open.length} here`}</span>
+  </p>
+
+  <nav class="oc-filters" aria-label="Browse open calls" data-rise>
+    {chips.map((g) => (
+      <div class="oc-chips">
+        <span class="oc-chips__name">{g.name}</span>
+        <ul>
+          {g.chips.map((c) => (
+            <li>
+              <a href={c.href} class:list={["oc-chip", { "is-active": c.active }]} aria-current={c.active ? "page" : undefined}>
+                {c.label}<span>{c.count}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </nav>
+
+  {calls.length > 0 ? (
+    <ol class="oc-grid">
+      {calls.map((c) => <CallCard call={c} now={now} />)}
+    </ol>
+  ) : (
+    <p class="oc-empty">No open calls here right now. Laura checks every day; <a href={BASE_PATH}>see all open calls</a>.</p>
+  )}
+  {all.length > PER_PAGE && (
+    <p class="oc-more">Showing the {PER_PAGE} closing soonest of {all.length}. Narrow it down with the chips above.</p>
+  )}
+
+  <section class="oc-band" data-rise>
+    <div class="oc-band__text">
+      <h2 class="oc-band__title">Let Laura apply with you</h2>
+      <p class="oc-band__body">Laura reads the whole call, PDFs included, tells you if you can apply, drafts what to send and keeps the dates.</p>
+    </div>
+    <Cta href="/sign-up" tone="white" label="Start with Laura" />
+  </section>
+
+  <SubscribeBox
+    title="Get calls like this every Monday"
+    body="The new open calls for your kind of work, checked by Laura, in one short email."
+    mediums={page.mediums ?? []}
+  />
+</Page>

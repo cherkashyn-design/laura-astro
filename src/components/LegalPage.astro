@@ -1,0 +1,22 @@
+---
+import Page from "../layouts/Page.astro";
+interface Props { title: string; heading: string[]; lead: string; sections: { title: string; body: string[] }[]; note?: string; links: { href: string; label: string }[] }
+const { title, heading, lead, sections, note, links } = Astro.props;
+---
+<Page title={title} heading={heading} lead={lead}>
+  <div class="l-legal">
+    <nav class="l-legal__toc" aria-label="On this page">
+      {sections.map((s, i) => <a href={`#s-${i + 1}`}>{s.title}</a>)}
+    </nav>
+    <article class="l-prose">
+      {sections.map((s, i) => (
+        <section id={`s-${i + 1}`} data-rise>
+          <h2>{s.title}</h2>
+          {s.body.map((p) => <p>{p}</p>)}
+        </section>
+      ))}
+      {note && <p class="l-legal__note">{note}</p>}
+      <p class="l-legal__links">{links.map((l) => <a href={l.href}>{l.label}</a>)}</p>
+    </article>
+  </div>
+</Page>

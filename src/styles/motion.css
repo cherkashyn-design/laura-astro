@@ -1,0 +1,175 @@
+/* Motion layer for the Astro rebuild. laura.css is the landing's own stylesheet, copied as-is; this file only adds
+   what the new motion needs and undoes what the old scroll code relied on. */
+
+/* Hide intro pieces until the intro timeline starts (only when JS runs and motion is allowed). */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .laura:not(.is-ready) [data-intro],
+  .laura:not(.is-ready) [data-bands] { visibility: hidden; }
+}
+
+/* Reading progress: a hairline in Laura blue along the top edge. */
+.l-progress { position: fixed; inset: 0 0 auto; z-index: 70; height: 2px; pointer-events: none; }
+.l-progress i { display: block; height: 100%; background: var(--l-blue); transform: scaleX(0); transform-origin: left; }
+
+/* Nav slips away while reading down and returns on the way up. */
+.l-nav { transition: transform 0.6s var(--l-out); }
+.l-nav.is-hidden { transform: translateY(-110%); }
+.l-nav .l-cta { transition: background-color 0.4s var(--l-out), color 0.4s var(--l-out); }
+
+
+/* CTA label roll: the word slides up and a copy comes in from below on hover. */
+.l-cta__text { display: inline-grid; overflow: hidden; line-height: 1.2; }
+.l-roll { grid-area: 1 / 1; transition: transform 0.55s var(--l-out); }
+.l-roll--b { transform: translateY(110%); }
+.l-cta:hover .l-roll { transform: translateY(-110%); }
+.l-cta:hover .l-roll--b { transform: translateY(0); }
+
+/* How it works: the stage is pinned by GSAP (not sticky), and the screens stack. */
+.l-tour__track { display: block; }
+.l-tour__pin { position: relative; top: auto; }
+@media (min-width: 900px) {
+  /* Both columns hang from the top of the pinned area, so the heading never moves when a step's text opens. */
+  .l-tour__pin { min-height: 100vh; padding-block: 96px 40px; align-items: start; align-content: start; }
+  .l-tour__side, .l-tour__stage { align-self: start; }
+  .l-tour__stage { position: relative; }
+  .l-tour__screen { grid-area: 1 / 1; opacity: 1; transition: none; will-change: transform, opacity, filter; }
+  .l-tour__count {
+    position: absolute; right: 20px; bottom: 16px; font-size: var(--l-fs-small); font-weight: 600; letter-spacing: 0.08em;
+    color: var(--l-muted); font-variant-numeric: tabular-nums;
+  }
+  .l-tour__count span { color: var(--l-ink); }
+  .l-tour__caption { transition: opacity 0.5s var(--l-out); }
+  [data-tour-active="0"] [data-caption="0"], [data-tour-active="1"] [data-caption="1"],
+  [data-tour-active="2"] [data-caption="2"], [data-tour-active="3"] [data-caption="3"] { opacity: 1; }
+  .l-tour__progress { opacity: 0; transform: none; transition: opacity 0.4s ease; }
+}
+@media (max-width: 899px) { .l-tour__count { display: none; } }
+
+/* The art's own CSS entrances are replaced by GSAP timelines (motion.ts artTimeline). */
+.is-play .l-art [data-a], .is-play .l-art__ring-fill, .is-play .l-art [data-a="tick"] .l-art__check { animation: none; }
+.l-art__ring-fill { stroke-dasharray: 93 100; }
+/* "Held back": the strike draws across the title. */
+.l-art__held b { position: relative; text-decoration: none; }
+.l-art__held b::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 55%; height: 1.5px; background: currentColor;
+  transform: scaleX(var(--strike, 1)); transform-origin: left;
+}
+.l-art__held { --strike: 1; }
+.l-art__held b::after { transform: scaleX(var(--strike)); }
+
+/* Cards keep their soft corners while the wipe runs. */
+.l-job, .l-aud-card { will-change: clip-path; }
+.l-job__art, .l-aud-card__art { overflow: hidden; }
+
+/* Footer: the calendar wallpaper moves with the scroll; the word sits in a clip so letters rise out of the floor. */
+.l-footer__word { overflow: hidden; }
+.l-footer { will-change: clip-path; }
+
+@media (prefers-reduced-motion: reduce) {
+  .l-nav, .l-roll, .l-tour__caption { transition: none; }
+  .l-nav.is-hidden { transform: none; }
+  .l-cta:hover .l-roll { transform: none; }
+  .l-cta:hover .l-roll--b { transform: translateY(110%); }
+}
+
+/* [hidden] must win over the components' own display values (FAQ answers, pricing ledger). */
+.laura [hidden] { display: none !important; }
+
+/* Bands (feedback 10 Dec): flat, as on the live landing, and stacked instead of one hiding the other, so neither is
+   cut by the strip's edge. The blue one sits on top, under Laura's stool. */
+.l-bands { display: flex; flex-direction: column; height: auto; padding-bottom: 32px; }
+.l-band { position: relative; inset: auto; left: -10vw; top: 0 !important; flex: none; }
+.l-band--solid { order: 0; }
+.l-band--outline { order: 1; border-top: 0; }
+
+/* Calls: Laura at the end of the row is taller than the cards; let her stand out of the row instead of being cut. */
+@media (min-width: 900px) { .l-calls__viewport { overflow-x: clip; overflow-y: visible; } }
+@media (max-width: 899px) { .l-calls__track { padding-top: 120px; } .l-calls__laura { scroll-snap-align: end; } }
+
+/* ---------------------------------------------------------------------------------------------------------------
+   Hover (feedback 10 Dec): every clickable thing answers the pointer, in one calm language — a soft tint, a small
+   lift, or a line that draws. Cards share one lift (-6px, deeper soft shadow, drawing grows 3%). Only on devices
+   that can hover; touch keeps the press squeeze from laura.css.
+   --------------------------------------------------------------------------------------------------------------- */
+.l-job, .l-aud-card, .l-call, .l-feature, .l-price-card {
+  transition: translate 0.5s var(--l-out), box-shadow 0.5s var(--l-out), border-color 0.3s ease;
+}
+.l-job__art img, .l-aud-card__art img { transition: scale 0.8s var(--l-out); }
+.l-feature__icon { transition: color 0.3s ease, translate 0.5s var(--l-out); }
+.l-footer__links a, .l-menu__card a { position: relative; }
+@media (hover: hover) and (pointer: fine) {
+  /* Cards */
+  .l-job:hover, .l-aud-card:hover, .l-aud-card:nth-child(odd):hover, .l-aud-card:nth-child(even):hover,
+  .l-call:hover, .l-feature:hover, .l-price-wrap:hover .l-price-card, .l-price-stack:hover .l-price-card {
+    translate: 0 -6px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 28px 56px -30px rgba(15, 23, 42, 0.3);
+  }
+  .l-job:hover .l-job__art img, .l-aud-card:hover .l-aud-card__art img { scale: 1.03; }
+  .l-feature:hover .l-feature__icon { color: var(--l-blue); translate: 0 -2px; }
+
+  /* Nav: wordmark and the burger get the same tint as the pills. */
+  .l-nav__mark { transition: background-color 0.25s ease; }
+  .l-nav__mark:hover, .l-menu > summary:hover { background: var(--l-tint); }
+
+  /* FAQ questions lean towards the answer side a touch. */
+  .l-chat__q:hover { translate: -4px 0; }
+  .l-chat__q { transition: background-color 0.25s, translate 0.4s var(--l-out), transform 0.16s var(--l-out); }
+
+  /* Pricing comparison row: the chevron nudges down. */
+  .l-pricing__accordion:hover .l-pricing__chevron { translate: 0 2px; }
+  .l-pricing__chevron { transition: rotate 0.3s var(--l-out), translate 0.3s var(--l-out); }
+
+  /* Text links (footer, menu sheet): an underline that draws from the left instead of popping in. */
+  .l-footer__links a:hover { text-decoration: none; }
+  .l-footer__links a::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 1px; background: currentColor;
+    transform: scaleX(0); transform-origin: right; transition: transform 0.45s var(--l-out);
+  }
+  .l-footer__links a:hover::after { transform: scaleX(1); transform-origin: left; }
+  .l-menu__card a { transition: background-color 0.2s ease, padding-left 0.35s var(--l-out); }
+  .l-menu__card a:hover { padding-left: 20px; }
+}
+/* Keyboard users get the same answers as the mouse. */
+.l-footer__links a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 2px; }
+.l-nav__mark:focus-visible, .l-menu > summary:focus-visible { outline: 2px solid var(--l-blue); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .l-job, .l-aud-card, .l-call, .l-feature, .l-price-card, .l-job__art img, .l-aud-card__art img,
+  .l-feature__icon, .l-chat__q, .l-menu__card a, .l-footer__links a::after { transition: none; }
+}
+/* The white CTA in the free pricing card keeps its ink outline at rest; on hover the outline goes pink with the fill. */
+.l-price-card__foot .l-cta--white { transition: color 0.35s var(--l-out), border-color 0.35s var(--l-out), transform 0.16s var(--l-out); }
+.l-price-card__foot .l-cta--white:hover { border-color: var(--l-pink); }
+
+/* Three jobs (feedback 10 Dec): text on top, the drawing below on the card's own white, Laura standing on the
+   card's bottom edge. */
+.l-job__caption { order: -1; }
+.l-job__art { margin-top: auto; padding: 8px 24px 0; background: var(--l-paper); border-bottom: 0; }
+.l-job__art img { transform-origin: 50% 100%; }
+.l-job:hover .l-job__art img { transform-origin: 50% 100%; }
+
+/* ---------------------------------------------------------------- Type scale (feedback 10 Dec: fewer sizes)
+   Archivo: hero H1, H2 (every section title, How it works and the footer line included), the footer wordmark.
+   Geist:   numeral (days left, prices) · H3 (every card and step title) · lead · body · small · micro label.
+   Kept apart on purpose: the Laura wordmark in the nav and the marquee bands (both are graphics, not text). */
+.laura {
+  --l-fs-num: clamp(64px, 6vw, 88px);
+  --l-fs-control: 14px;
+  --l-fs-small: 14px;
+  --l-fs-micro: 12px;
+}
+.laura .l-tour__h2, .laura .l-tour__side .l-tour__h2, .laura .l-footer__title { font-size: var(--l-fs-h2); }
+.laura .l-call__days, .laura .l-price-card__amount { font-size: var(--l-fs-num); }
+.laura .l-price-card__currency { font-size: var(--l-fs-h3); }
+.laura .l-tour__title, .laura .l-pricing__bench-title { font-size: var(--l-fs-h3); line-height: 1.08; }
+.laura .l-tour__title span { font-size: 1em; opacity: 1; padding-top: 0; color: var(--l-muted); }
+.laura .l-pricing__bench-top { font-size: var(--l-fs-body); }
+.laura .l-pricing__bench-list p, .laura .l-pricing__ledger-row, .laura .l-pill, .laura .l-pill--sm,
+.laura .l-cta, .laura .l-call__loc, .laura .l-call__meta dd, .laura .l-aud-card__kept { font-size: var(--l-fs-small); }
+.laura .l-job__num, .laura .l-aud-card__num, .laura .l-price-card__num, .laura .l-tour__count, .laura .l-call__left,
+.laura .l-call__meta dt, .laura .l-price-card__per, .laura .l-pricing__ledger-title {
+  font-size: var(--l-fs-micro); font-weight: 600; letter-spacing: 0.08em;
+}
+.laura strong, .laura b { font-weight: 600; }
+.laura .l-footer__links { font-size: var(--l-fs-small); }
+.laura .l-footer__ticker-run { font-size: var(--l-fs-micro); }
+.laura .l-quote__by b { font-weight: 400; }

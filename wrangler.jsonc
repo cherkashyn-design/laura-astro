@@ -1,0 +1,6 @@
+{
+  // Preview deploy: static Astro build served as Worker assets. Build with PUBLIC_NOINDEX=1 first.
+  "name": "laura-astro",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" }
+}

@@ -1,0 +1,12 @@
+---
+import Page from "../layouts/Page.astro";
+import Pricing from "../components/Pricing.astro";
+import Faq from "../components/Faq.astro";
+import { PRICING_FAQ } from "../data/content";
+---
+<Page title="Pricing" description="Finding and checking calls with Laura is free. When a call fits, Laura does the application with you for $1. No subscription, no AI key, first 3 applications free." active="Pricing">
+  <div class="l-page-pricing">
+    <Pricing page />
+    <Faq items={PRICING_FAQ} title={["Pricing questions,", "answered flatly"]} />
+  </div>
+</Page>

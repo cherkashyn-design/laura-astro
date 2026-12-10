@@ -1,0 +1,35 @@
+---
+/** Sign in / sign up: the same email-link form (auth-form.tsx), worded for a returning or a new artist.
+    This static copy is not wired to the studio: sending shows a note instead of emailing a link. */
+import Page from "../layouts/Page.astro";
+interface Props { mode: "in" | "up" }
+const { mode } = Astro.props;
+const up = mode === "up";
+---
+<Page title={up ? "Create your studio" : "Sign in"} footer={false}>
+  <section class="l-auth">
+    <div class="l-auth__card l-card" data-page-head>
+      <h1 class="l-page__title">{up ? <>Create your<br />studio.</> : <>Welcome to<br />your studio.</>}</h1>
+      <p class="l-page__lead">{up ? "Enter your email and we’ll send you a link to start. No password needed." : "Sign in to keep your work, opportunities and applications together."}</p>
+      <form class="l-auth__form" data-auth>
+        <label class="l-field">
+          <span>Email</span>
+          <input name="email" type="email" autocomplete="email" required placeholder="you@example.com" />
+        </label>
+        <button type="submit" class="l-auth__submit">{up ? "Email me a link to start" : "Email me a sign-in link"}</button>
+        <p class="l-auth__status" role="status" hidden data-auth-status>This preview doesn’t send emails. Sign in on asklaura.work.</p>
+      </form>
+      <p class="l-auth__switch">{up ? <>Already have a studio? <a href="/sign-in">Sign in</a></> : <>New here? <a href="/sign-up">Create your studio</a></>}</p>
+      {up && <p class="l-auth__fine">Free to find calls. $1 per application when Laura applies with you, first 3 free. No card needed.</p>}
+    </div>
+    <div class="l-auth__laura" aria-hidden="true">
+      <img src={up ? "/laura/checklist.png" : "/laura/desk.png"} alt="" loading="eager" />
+    </div>
+  </section>
+</Page>
+<script>
+  document.querySelectorAll<HTMLFormElement>("[data-auth]").forEach((f) => f.addEventListener("submit", (e) => {
+    e.preventDefault();
+    f.querySelector<HTMLElement>("[data-auth-status]")!.hidden = false;
+  }));
+</script>

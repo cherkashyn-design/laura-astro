@@ -1,0 +1,12 @@
+---
+interface Props { items?: string[] }
+const { items = [] } = Astro.props;
+---
+<ul class="bl-check">
+  {items.map((item) => (
+    <li>
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.2 3.2L15 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+      <span>{item}</span>
+    </li>
+  ))}
+</ul>

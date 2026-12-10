@@ -1,0 +1,94 @@
+---
+import { PRICING } from "../data/content";
+import Heading from "./Heading.astro";
+import Cta from "./Cta.astro";
+/** `page`: the dedicated /pricing page, where the title is the H1 and the comparison starts open. */
+interface Props { page?: boolean }
+const { page = false } = Astro.props;
+---
+<section class="l-pricing" id="pricing" data-pricing>
+  <div class="l-pricing__head"><Heading lines={PRICING.title} tag={page ? "h1" : "h2"} /></div>
+  <div class="l-pricing__controls" data-rise>
+    <span class="l-pill l-pill--pink l-pill--sm l-pricing__save">No subscription</span>
+    <span class="l-pricing__early">{PRICING.billingNote}</span>
+  </div>
+  <div class="l-pricing__grid">
+    {PRICING.plans.map((plan) => (
+      <div class={plan.featured ? "l-price-stack" : "l-price-wrap"}>
+        <article class={`l-price-card${plan.featured ? " is-featured" : ""}`} data-price-card>
+          <div class={`l-price-card__top is-${plan.accent}`}>
+            <span class={`l-pill l-pill--${plan.featured ? "solid" : "ghost"} l-pill--sm`}>{plan.tag}</span>
+            <span class="l-price-card__num">{plan.num}</span>
+          </div>
+          <div class="l-price-card__body">
+            <h3 class="l-price-card__title">{plan.name}</h3>
+            <p class="l-price-card__blurb">{plan.blurb}</p>
+            <div class="l-price-card__price-block">
+              <div class="l-price-card__price-row">
+                <span class="l-price-card__currency">$</span>
+                <span class="l-price-card__amount" data-price-amount>{plan.price}</span>
+                <span class="l-price-card__per">
+                  {plan.per === "free" ? <>free<br />to look</> : <>per<br />application</>}
+                </span>
+              </div>
+              <p class="l-price-card__period">{plan.periodLabel}</p>
+            </div>
+            <ul class="l-price-card__list">
+              {plan.points.map((pt) => (
+                <li data-price-point><span class="l-studio__box" aria-hidden="true">✓</span><span>{pt}</span></li>
+              ))}
+            </ul>
+            <div class="l-price-card__foot">
+              <Cta href={plan.href} tone={plan.featured ? "blue" : "white"} label={plan.cta} />
+            </div>
+          </div>
+        </article>
+      </div>
+    ))}
+  </div>
+
+  <button type="button" class="l-pricing__accordion" aria-expanded={page ? "true" : "false"} aria-controls="pricing-ledger" data-ledger-toggle data-rise>
+    <span>Compare every feature &amp; market costs</span>
+    <svg class="l-pricing__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+  </button>
+  <div class="l-pricing__ledger-wrap" id="pricing-ledger" hidden={!page}>
+    <div class="l-pricing__ledger-grid">
+      <div class="l-pricing__ledger">
+        <div class="l-pricing__ledger-head"><span>Feature comparison</span><span>Laura</span></div>
+        {PRICING.ledger.map((section) => (
+          <div class="l-pricing__ledger-group">
+            <div class="l-pricing__ledger-title">{section.group}</div>
+            {section.rows.map((row) => (
+              <div class="l-pricing__ledger-row">
+                <span class="l-pricing__ledger-lbl">{row.label}</span>
+                <span class="is-highlight">{row.value}</span>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+      <aside class="l-pricing__bench">
+        <div class="l-pricing__bench-frame">
+          <h3 class="l-pricing__bench-title">Pay when you apply, not every month</h3>
+          <ul class="l-pricing__bench-list">
+            {PRICING.benchmarks.map((b, idx) => {
+              const last = idx === PRICING.benchmarks.length - 1;
+              return (
+                <li class={last ? "is-laura" : undefined}>
+                  <div class="l-pricing__bench-top">
+                    <strong>{b.item}</strong>
+                    <span class={`l-pill l-pill--${last ? "pink" : "sky"} l-pill--sm`}>{b.cost}</span>
+                  </div>
+                  <p>{b.note}</p>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+        <div class="l-pricing__stack-laura">
+          <img src="/laura/stack.png" alt="Laura carrying a tall stack of application folders" width="393" height="963" loading="lazy" />
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>

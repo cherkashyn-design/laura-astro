@@ -1,0 +1,10 @@
+---
+import LineIcon from "./LineIcon.astro";
+interface Props { href: string; tone?: "blue" | "white"; label: string }
+const { href, tone = "blue", label } = Astro.props;
+---
+<a href={href} class={`l-cta l-cta--${tone}`} aria-label={label}>
+  <span class="l-cta__fill" aria-hidden="true"></span>
+  <span class="l-cta__text" aria-hidden="true"><span class="l-roll" aria-hidden="true">{label}</span><span class="l-roll l-roll--b" aria-hidden="true">{label}</span></span>
+  <span class="l-cta__dot" aria-hidden="true"><LineIcon name="arrow" /></span>
+</a>

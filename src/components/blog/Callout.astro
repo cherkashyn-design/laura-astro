@@ -1,0 +1,8 @@
+---
+interface Props { title?: string }
+const { title } = Astro.props;
+---
+<aside class="bl-callout">
+  {title && <p class="bl-callout__title">{title}</p>}
+  <div class="bl-callout__body"><slot /></div>
+</aside>

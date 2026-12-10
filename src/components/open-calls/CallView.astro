@@ -1,0 +1,114 @@
+---
+/** One call: the facts as a clean record, the countdown, the organiser's link and Laura's offer to help. */
+import Page from "../../layouts/Page.astro";
+import Cta from "../Cta.astro";
+import CallCard from "./CallCard.astro";
+import SubscribeBox from "./SubscribeBox.astro";
+import {
+  BASE_PATH, closesAt, countdown, feeText, HUB, isClosed, longDate, mediumLabel, mediumPageFor, POOL, shortDate,
+  similarCalls, typeLabel, typePageFor, whereText, whoCanApply, type PublicCall,
+} from "./lib";
+import "../../styles/open-calls.css";
+
+interface Props { call: PublicCall }
+const { call } = Astro.props;
+const now = new Date();
+const closed = isClosed(call, now);
+const left = countdown(call, now);
+const fee = feeText(call.fee, call.feeCurrency);
+const typePage = typePageFor(call.type);
+const similar = similarCalls(call, POOL, now);
+
+const rows: [string, string][] = [
+  ["What you get", call.award || "See the organiser's page"],
+  ["Who can apply", whoCanApply(call)],
+  ["Entry fee", fee ?? "Not stated"],
+  ["Closes", call.deadline ? closesAt(call.deadline) : call.deadlineWording || "No fixed deadline"],
+];
+if (call.location) rows.push(["Where", call.location]);
+if (call.careerStage && call.careerStage !== "any") rows.push(["Career stage", `${call.careerStage[0].toUpperCase()}${call.careerStage.slice(1)} artists`]);
+
+const crumbs = [
+  { href: "/", label: "Laura" },
+  { href: HUB.path, label: "Open Calls" },
+  ...(typePage ? [{ href: typePage.path, label: typePage.label }] : []),
+];
+const lead = `${call.organiser} · ${typeLabel(call.type)} · ${whereText(call)}`;
+const description = (call.summary ?? `${typeLabel(call.type)} from ${call.organiser}.`).slice(0, 200);
+const title = `${call.title}${call.deadline ? ` · deadline ${shortDate(call.deadline)}` : ""}`;
+---
+<Page title={title} description={description} active="Open Calls" heading={[call.title]} lead={lead} crumbs={crumbs}>
+  <div class="oc-detail">
+    <article class="oc-detail__main">
+      {closed && (
+        <p class="oc-closed l-card" role="status" data-rise>
+          <b>Closed.</b> This call {call.deadline ? `closed on ${longDate(call.deadline)}` : "is closed"}. Similar calls that are open now are below.
+        </p>
+      )}
+
+      {call.imageUrl && (
+        <img class="oc-detail__img" src={call.imageUrl} alt="" loading="lazy" decoding="async" width="760" height="400" referrerpolicy="no-referrer" data-rise />
+      )}
+
+      {call.summary && <p class="oc-detail__summary" data-rise>{call.summary}</p>}
+
+      <dl class="oc-facts" data-rise>
+        {rows.map(([k, v]) => (
+          <div>
+            <dt>{k}</dt>
+            <dd>
+              {v}
+              {k === "Closes" && call.deadline && call.deadlineWording && <span class="oc-facts__note">The organiser says: {call.deadlineWording}</span>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+
+      {call.mediums.length > 0 && (
+        <ul class="oc-tags" aria-label="Mediums" data-rise>
+          {call.mediums.map((m) => {
+            const page = mediumPageFor(m);
+            return <li>{page ? <a class="oc-chip" href={page.path}>{mediumLabel(m)}</a> : <span class="oc-chip">{mediumLabel(m)}</span>}</li>;
+          })}
+        </ul>
+      )}
+      {call.verifiedAt && <p class="oc-detail__checked">Checked by Laura on {shortDate(call.verifiedAt)}.</p>}
+    </article>
+
+    <aside class="oc-apply l-card" data-rise>
+      <div class="oc-apply__count">
+        <span class="l-call__days">{left.big}</span>
+        <span class="l-call__left">{left.small.map((l, i) => <>{i > 0 && <br />}{l}</>)}</span>
+      </div>
+      <div class="oc-apply__body">
+        <h2 class="oc-apply__title">{closed ? "This call has closed" : "Can you apply?"}</h2>
+        <p class="oc-apply__text">
+          {closed
+            ? "Laura can tell you when it opens again, and find calls like it for your work."
+            : "Laura reads the whole call, PDFs included, tells you if you can apply, drafts what to send and keeps the date."}
+        </p>
+        <Cta href="/sign-up" label="Let Laura apply with you" />
+        <a class="oc-apply__link" href={call.url} rel="nofollow noopener" target="_blank">{closed ? "See the organiser's site" : "Apply on organiser's site"} →</a>
+      </div>
+    </aside>
+  </div>
+
+  <section class="oc-similar" aria-labelledby="oc-similar">
+    <div class="oc-similar__head" data-rise>
+      <h2 id="oc-similar" class="oc-h2">Similar calls open now</h2>
+      <a class="oc-more-link" href={typePage?.path ?? BASE_PATH}>More {typePage ? typePage.label.toLowerCase() : "open calls"} →</a>
+    </div>
+    {similar.length > 0 ? (
+      <ol class="oc-grid">{similar.map((c) => <CallCard call={c} now={now} />)}</ol>
+    ) : (
+      <p class="oc-empty">None right now. <a href={BASE_PATH}>See all open calls</a>.</p>
+    )}
+  </section>
+
+  <SubscribeBox
+    title={closed ? "Tell me when it reopens" : "Get calls like this every Monday"}
+    body={closed ? "Laura emails you when this call opens again, and sends calls like it every Monday." : "The new open calls for your kind of work, checked by Laura, in one short email."}
+    mediums={call.mediums}
+    button={closed ? "Tell me" : "Send me calls"}
+  />
+</Page>

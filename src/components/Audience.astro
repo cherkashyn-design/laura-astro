@@ -1,0 +1,23 @@
+---
+import { AUDIENCE } from "../data/content";
+import Heading from "./Heading.astro";
+---
+<section class="l-audience" data-audience>
+  <div class="l-audience__head"><Heading lines={AUDIENCE.title} /></div>
+  <ul class="l-audience__grid">
+    {AUDIENCE.items.map((a) => (
+      <li class="l-aud-card" data-card>
+        <div class="l-aud-card__art" data-card-art>
+          <span class="l-aud-card__num">{a.num}</span>
+          <img src={a.img} alt={a.alt} width={a.width} height={a.height} loading="lazy" />
+        </div>
+        <div class="l-aud-card__caption">
+          <h3 class="l-aud-card__title">{a.title}</h3>
+          <p class="l-aud-card__body">{a.body}</p>
+          <p class="l-aud-card__kept"><span>Kept with each call:</span> {a.kept}</p>
+        </div>
+      </li>
+    ))}
+  </ul>
+  <p class="l-audience__also" data-rise>{AUDIENCE.also}</p>
+</section>

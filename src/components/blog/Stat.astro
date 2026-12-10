@@ -1,0 +1,11 @@
+---
+interface Props { value: string; label: string; source?: string }
+const { value, label, source } = Astro.props;
+---
+<figure class="bl-stat l-card">
+  <p class="bl-stat__value">{value}</p>
+  <figcaption>
+    <span class="bl-stat__label">{label}</span>
+    {source && <span class="bl-stat__source">Source: {source}</span>}
+  </figcaption>
+</figure>

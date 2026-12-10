@@ -1,0 +1,23 @@
+---
+import { FAQ } from "../data/content";
+import Heading from "./Heading.astro";
+interface Props { items?: readonly [string, string][]; title?: readonly string[] }
+const { items = FAQ.items, title = FAQ.title } = Astro.props;
+---
+<section class="l-faq" id="questions">
+  <Heading class="l-faq__head" lines={title} />
+  <div class="l-chat" data-chat>
+    {items.map(([q, a], i) => (
+      <div class={`l-chat__item${i === 0 ? " is-open" : ""}`} data-chat-item>
+        <button type="button" class="l-chat__q" aria-expanded={i === 0 ? "true" : "false"} aria-controls={`l-answer-${i}`} data-chat-q={i}>{q}</button>
+        <div class="l-chat__a" id={`l-answer-${i}`} hidden={i !== 0}>
+          <span class="l-chat__avatar" aria-hidden="true"><img src="/laura/head.png" alt="" width="170" height="170" loading="lazy" /></span>
+          <p class="l-chat__bubble" aria-live="polite" data-answer={a}>{a}</p>
+        </div>
+      </div>
+    ))}
+  </div>
+  <div class="l-faq__laura" data-faq-laura>
+    <img src="/laura/checklist.png" alt="Laura ticking off a checklist" width="749" height="1203" loading="lazy" />
+  </div>
+</section>

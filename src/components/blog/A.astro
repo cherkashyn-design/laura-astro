@@ -1,0 +1,7 @@
+---
+/** Links in a post: site paths and #anchors stay in the tab, other sites open in a new one. */
+interface Props { href?: string; [key: string]: unknown }
+const { href = "", ...rest } = Astro.props;
+const external = !(href.startsWith("/") && !href.startsWith("//")) && !href.startsWith("#");
+---
+{external ? <a href={href} target="_blank" rel="noopener noreferrer" {...rest}><slot /></a> : <a href={href} {...rest}><slot /></a>}

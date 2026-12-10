@@ -1,0 +1,12 @@
+---
+/** /open-calls/for/<medium>: calls for one medium (or all design). Only mediums with calls in the snapshot. */
+import ListView from "../../../components/open-calls/ListView.astro";
+import { hasCalls, MEDIUM_PAGES } from "../../../components/open-calls/lib";
+
+export function getStaticPaths() {
+  const now = new Date();
+  return MEDIUM_PAGES.filter((p) => hasCalls(p, now)).map((page) => ({ params: { medium: page.slug }, props: { page } }));
+}
+const { page } = Astro.props;
+---
+<ListView page={page} />

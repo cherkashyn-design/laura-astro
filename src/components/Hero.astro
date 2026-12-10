@@ -1,0 +1,32 @@
+---
+import { HERO, BANDS } from "../data/content";
+const bands = [
+  { words: BANDS.outline, tone: "outline", dir: -1 },
+  { words: BANDS.solid, tone: "solid", dir: 1 },
+];
+---
+<section class="l-hero" data-hero>
+  <div class="l-hero__head" data-hero-head>
+    <h1 class="l-hero__title" aria-label={HERO.lines.join(" ")}>
+      {HERO.lines.map((l) => <span class="l-hero__line" data-hero-line data-intro aria-hidden="true">{l}</span>)}
+    </h1>
+    {HERO.pills.map((p, i) => <span class={`l-pill l-pill--${i % 2 ? "sky" : "pink"} l-hero__pill l-hero__pill--${i + 1}`} data-pop data-intro data-float>{p}</span>)}
+  </div>
+  <div class="l-hero__laura" data-laura data-intro>
+    <img src="/laura/hanging.png" alt="Laura on a step stool, hanging a framed artwork" width="846" height="1208" fetchpriority="high" />
+  </div>
+</section>
+
+<div class="l-bands" aria-hidden="true" data-bands>
+  {bands.map((b) => (
+    <div class={`l-band l-band--${b.tone}`} data-band>
+      <div class="l-band__track" data-marquee={b.dir}>
+        {[0, 1, 2].map(() => (
+          <span class="l-band__run">
+            {b.words.map((w) => <span class="l-band__item">{w}<span class="l-band__dot"></span></span>)}
+          </span>
+        ))}
+      </div>
+    </div>
+  ))}
+</div>

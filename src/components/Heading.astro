@@ -1,0 +1,8 @@
+---
+/** Section H2. The small kickers above headings were removed (Max, 10 Dec 2026). */
+interface Props { lines: readonly string[]; id?: string; class?: string; tag?: "h1" | "h2" }
+const { lines, id, class: cls = "", tag: Tag = "h2" } = Astro.props;
+---
+<div class={cls}>
+  <Tag class="l-h2" id={id} data-heading>{lines.map((l, i) => <>{i > 0 && <br />}{l}</>)}</Tag>
+</div>

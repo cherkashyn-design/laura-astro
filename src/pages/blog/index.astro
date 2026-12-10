@@ -1,0 +1,33 @@
+---
+/** /blog: the newest post large, then the rest, topic chips and the Monday email. */
+import Page from "../../layouts/Page.astro";
+import PostCard from "../../components/blog/PostCard.astro";
+import TagChips from "../../components/blog/TagChips.astro";
+import Subscribe from "../../components/blog/Subscribe.astro";
+import { allTags, BLOG_DESCRIPTION, BLOG_TITLE, publishedPosts } from "../../components/blog/posts";
+import "../../styles/blog.css";
+
+const posts = await publishedPosts();
+const [first, ...rest] = posts;
+---
+<Page
+  title={`${BLOG_TITLE}: the Laura blog`}
+  description={BLOG_DESCRIPTION}
+  active="Blog"
+  heading={["Guides for artists", "who apply"]}
+  lead="How open calls, residencies, grants and prizes work, what juries look for, and how to send a better application. Written from Laura's open-call pool."
+  crumbs={[{ href: "/", label: "Laura" }, { href: "/blog", label: "Blog" }]}
+>
+  <div class="bl">
+    <TagChips tags={allTags(posts)} />
+    {first ? (
+      <ol class="bl-grid">
+        <PostCard post={first} featured />
+        {rest.map((p) => <PostCard post={p} />)}
+      </ol>
+    ) : (
+      <p class="bl-empty">The first guides are on their way. Meanwhile, <a href="/open-calls">see the open calls</a>.</p>
+    )}
+    <Subscribe />
+  </div>
+</Page>

@@ -1,0 +1,19 @@
+---
+/**
+ * /open-calls/<slug>: a type page (grants, residencies…) or one call. As in the source, type pages own their
+ * words (RESERVED_SLUGS) and a call never gets one of them, so the two never collide.
+ */
+import ListView from "../../components/open-calls/ListView.astro";
+import CallView from "../../components/open-calls/CallView.astro";
+import { POOL, RESERVED_SLUGS, TYPE_PAGES, type ListPage, type PublicCall } from "../../components/open-calls/lib";
+
+export function getStaticPaths() {
+  return [
+    ...TYPE_PAGES.map((page) => ({ params: { slug: page.slug }, props: { page } })),
+    ...POOL.filter((c) => !RESERVED_SLUGS.has(c.slug)).map((call) => ({ params: { slug: call.slug }, props: { call } })),
+  ];
+}
+
+const { page, call } = Astro.props as { page?: ListPage; call?: PublicCall };
+---
+{page ? <ListView page={page} /> : <CallView call={call!} />}
