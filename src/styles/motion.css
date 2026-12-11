@@ -173,3 +173,7 @@
 .laura .l-footer__links { font-size: var(--l-fs-small); }
 .laura .l-footer__ticker-run { font-size: var(--l-fs-micro); }
 .laura .l-quote__by b { font-weight: 400; }
+
+/* Hero headline "Finds open calls / that fit you": the longer first line sets the size, so it always fits the
+   width (the line is about 6.5 em wide) and never grows past the old cap. */
+.laura .l-hero__title { font-size: min(clamp(64px, 11vw, 176px), calc((100vw - 2 * var(--l-gutter)) / 6.7)); }

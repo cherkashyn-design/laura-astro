@@ -6,7 +6,7 @@ export const META = {
 };
 
 export const HERO = {
-  lines: ["Finds open", "calls for you"],
+  lines: ["Finds open calls", "that fit you"],
   pills: ["Studio manager", "For digital-native & studio artists", "Reads the small print"],
 };
 
