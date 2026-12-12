@@ -1,23 +1,62 @@
 ---
 import { AUDIENCE } from "../data/content";
 import Heading from "./Heading.astro";
+import Doodle from "./Doodle.astro";
+import DrawnIcon from "./DrawnIcon.astro";
+/** "dimensions, edition sheets, framing and shipping notes." → ["dimensions", "edition sheets", "framing", "shipping notes"] */
+const list = (s: string) => s.replace(/\.$/, "").split(/,\s*|\s+and\s+/).map((x) => x.trim()).filter(Boolean);
 ---
 <section class="l-audience" data-audience>
-  <div class="l-audience__head"><Heading lines={AUDIENCE.title} /></div>
-  <ul class="l-audience__grid">
-    {AUDIENCE.items.map((a) => (
-      <li class="l-aud-card" data-card>
-        <div class="l-aud-card__art" data-card-art>
-          <span class="l-aud-card__num">{a.num}</span>
-          <img src={a.img} alt={a.alt} width={a.width} height={a.height} loading="lazy" />
-        </div>
-        <div class="l-aud-card__caption">
-          <h3 class="l-aud-card__title">{a.title}</h3>
-          <p class="l-aud-card__body">{a.body}</p>
-          <p class="l-aud-card__kept"><span>Kept with each call:</span> {a.kept}</p>
-        </div>
-      </li>
-    ))}
-  </ul>
-  <p class="l-audience__also" data-rise>{AUDIENCE.also}</p>
+  <div class="l-audience__pin" data-aud-pin>
+    <div class="l-audience__head">
+      <Heading lines={AUDIENCE.title} doodle="burst" doodleColor="var(--c-sun)" />
+      <p class="l-audience__hint" aria-hidden="true">
+        <Doodle shape="loop-arrow" color="currentColor" />
+        <span class="l-audience__hint-text is-hover">Hover a card<br />to turn it over</span>
+        <span class="l-audience__hint-text is-tap">Tap a card<br />to turn it over</span>
+      </p>
+    </div>
+    <div class="l-audience__viewport">
+      <ul class="l-audience__grid" data-aud-track>
+        {AUDIENCE.items.map((a) => (
+          <li class="l-aud-card" data-card data-flip tabindex="0" aria-label={`${a.title}: turn the card for what Laura keeps`}>
+            <div class="l-aud-card__inner">
+              <div class="l-aud-card__face l-aud-card__front">
+                <div class="l-aud-card__art" data-card-art>
+                  <span class="l-aud-card__num">{a.num}</span>
+                  <img src={a.img} alt={a.alt} width={a.width} height={a.height} loading="lazy" />
+                </div>
+                <div class="l-aud-card__caption">
+                  <h3 class="l-aud-card__title">{a.title}</h3>
+                  <p class="l-aud-card__body">{a.body}</p>
+                </div>
+              </div>
+              <div class="l-aud-card__face l-aud-card__back">
+                <span class="l-aud-card__num">{a.num}</span>
+                <p class="l-aud-card__back-kicker">Kept with each call</p>
+                <h3 class="l-aud-card__back-title">{a.title}</h3>
+                <ul class="l-aud-card__kept-list">
+                  {list(a.kept).map((k) => <li><span aria-hidden="true"><DrawnIcon name="tick" small /></span>{k}</li>)}
+                </ul>
+                <p class="l-aud-card__back-foot">
+                  <img src="/laura/head.png" alt="" width="170" height="170" loading="lazy" />
+                  Laura files these once and brings them to every application.
+                </p>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+    <p class="l-audience__also" data-rise>{AUDIENCE.also}</p>
+  </div>
 </section>
+
+<script>
+  // Touch and keyboard: a tap or Enter turns the card; hover devices also turn on hover (CSS).
+  document.querySelectorAll<HTMLElement>("[data-flip]").forEach((card) => {
+    const turn = () => card.classList.toggle("is-flipped");
+    card.addEventListener("click", () => { if (!matchMedia("(hover: hover) and (pointer: fine)").matches) turn(); });
+    card.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); turn(); } });
+  });
+</script>

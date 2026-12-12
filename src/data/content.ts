@@ -7,6 +7,8 @@ export const META = {
 
 export const HERO = {
   lines: ["Finds open calls", "that fit you"],
+  /** The words in the last line that sit on a sun sticker. */
+  sticker: "fit you",
   pills: ["Studio manager", "For digital-native & studio artists", "Reads the small print"],
 };
 
@@ -23,7 +25,7 @@ export const JOBS = {
     {
       title: "Finds opportunities for you",
       body: "Open calls, grants, residencies, commissions and awards that fit your practice, found before they close.",
-      img: "/laura/star.png",
+      img: "/laura/star.svg",
       width: 453,
       height: 962,
       alt: "Laura pointing up at a star",
@@ -31,7 +33,7 @@ export const JOBS = {
     {
       title: "Helps you fill in applications",
       body: "She reads the call, drafts your answers from your profile and prepares the documents. You check them and submit.",
-      img: "/laura/digital.png",
+      img: "/laura/digital.svg",
       width: 873,
       height: 953,
       alt: "Laura holding a checklist beside an artist working at a desk",
@@ -39,7 +41,7 @@ export const JOBS = {
     {
       title: "Puts your work into a presentation",
       body: "She picks the works that suit each call and gathers images, captions and details into a portfolio ready to send.",
-      img: "/laura/handover.png",
+      img: "/laura/handover.svg",
       width: 580,
       height: 983,
       alt: "Laura holding a coffee while a hand passes her a folder",
@@ -56,7 +58,7 @@ export const AUDIENCE = {
       title: "Studio",
       body: "Painting, drawing, works on paper, printmaking, editions and plotter prints.",
       kept: "dimensions, edition sheets, framing and shipping notes.",
-      img: "/laura/generative.png",
+      img: "/laura/generative.svg",
       width: 901,
       height: 982,
       alt: "Laura with a checklist beside an artist at a studio worktable with framed works on the wall",
@@ -66,7 +68,7 @@ export const AUDIENCE = {
       title: "Camera & image",
       body: "Photography (documentary, fine art, conceptual), photobooks, lens-based and archival image work.",
       kept: "image sets, print sizes, captions, series statements.",
-      img: "/laura/photography.png",
+      img: "/laura/photography.svg",
       width: 950,
       height: 982,
       alt: "Laura ticking a checklist beside a photographer with a camera at a wall of pinned prints",
@@ -76,7 +78,7 @@ export const AUDIENCE = {
       title: "Object & craft",
       body: "Sculpture, ceramics, textile, fibre and carpet, glass, wood and metal, craft and design objects.",
       kept: "materials, weights, crating and install notes.",
-      img: "/laura/sculpture.png",
+      img: "/laura/sculpture.svg",
       width: 938,
       height: 982,
       alt: "Laura ticking a checklist beside a sculptor shaping a carved form on a plinth, with a weaving loom behind",
@@ -86,7 +88,7 @@ export const AUDIENCE = {
       title: "Space & site",
       body: "Installation, site-specific and public art, projection mapping, immersive rooms, domes, LED and light, XR.",
       kept: "floor plans, room sizes, technical riders, budgets.",
-      img: "/laura/immersive.png",
+      img: "/laura/immersive.svg",
       width: 989,
       height: 986,
       alt: "Laura with a clipboard inside a projection-mapped gallery room",
@@ -96,7 +98,7 @@ export const AUDIENCE = {
       title: "Screen & sound",
       body: "Video art, moving image, experimental film, animation, sound art, live A/V and performance.",
       kept: "screening copies, excerpts, channel lists, festival history.",
-      img: "/laura/audiovisual.png",
+      img: "/laura/audiovisual.svg",
       width: 918,
       height: 982,
       alt: "Laura holding a schedule beside an audiovisual artist at a modular synthesizer and waveform screen",
@@ -106,7 +108,7 @@ export const AUDIENCE = {
       title: "Code & systems",
       body: "Generative and algorithmic art, AI, creative coding, data art, net art, on-chain works, games and interactive work.",
       kept: "model notes, tech specs, live links.",
-      img: "/laura/computational.png",
+      img: "/laura/computational.svg",
       width: 890,
       height: 982,
       alt: "Laura with a checklist beside a computational artist in front of a 3D wireframe torus display",
@@ -125,7 +127,7 @@ export const STUDIO = {
   ],
   header: {
     eyebrow: "Monday · 3 November",
-    title: "Your studio, Orkhan.",
+    title: "Your studio, Orkhan",
     line: "4 active days this week · 3 applications moving.",
     days: [
       { label: "M", active: true },
@@ -194,7 +196,7 @@ export const STUDIO = {
 /** How it works: four steps, each shown as an animated close-up of Laura's studio (how-art.tsx). */
 export const TOUR = {
   kicker: "How it works",
-  title: "How Laura does it.",
+  title: "How Laura does it",
   steps: [
     { art: "sources", title: "Searches around the clock", body: "Laura reads open-call sites, foundations, festivals and residencies day and night, and opens each call’s own page and PDFs." },
     { art: "match", title: "Checks every call against your profile", body: "Your practice, media, location and career stage decide what reaches you. Calls that don’t fit are held back, with the reason." },
@@ -322,7 +324,7 @@ export const FAQ = {
 };
 
 export const FOOTER = {
-  title: ["Right.", "Back to work."],
+  title: ["Right,", "back to work"],
   cta: "Find calls free. $1 when Laura applies with you, and your first 3 are free.",
   line: "The studio manager for artists.",
   marquee: ["Estd. 2026", "Made in San Francisco", "Reads the small print", "You submit", "$1 per application"],
@@ -333,7 +335,7 @@ export const FOOTER = {
 /** Pricing copy, from pricing.tsx. */
 export const PRICING = {
   kicker: "Pricing",
-  title: ["Find calls free.", "Pay $1 when you apply"],
+  title: ["Find calls free,", "pay $1 when you apply"],
   billingNote: "Pay per application · sales tax handled at checkout",
   plans: [
     {

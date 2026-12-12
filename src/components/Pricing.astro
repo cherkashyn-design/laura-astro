@@ -2,12 +2,13 @@
 import { PRICING } from "../data/content";
 import Heading from "./Heading.astro";
 import Cta from "./Cta.astro";
+import DrawnIcon from "./DrawnIcon.astro";
 /** `page`: the dedicated /pricing page, where the title is the H1 and the comparison starts open. */
 interface Props { page?: boolean }
 const { page = false } = Astro.props;
 ---
 <section class="l-pricing" id="pricing" data-pricing>
-  <div class="l-pricing__head"><Heading lines={PRICING.title} tag={page ? "h1" : "h2"} /></div>
+  <div class="l-pricing__head"><Heading lines={PRICING.title} tag={page ? "h1" : "h2"} doodle="burst" /></div>
   <div class="l-pricing__controls" data-rise>
     <span class="l-pill l-pill--pink l-pill--sm l-pricing__save">No subscription</span>
     <span class="l-pricing__early">{PRICING.billingNote}</span>
@@ -15,29 +16,28 @@ const { page = false } = Astro.props;
   <div class="l-pricing__grid">
     {PRICING.plans.map((plan) => (
       <div class={plan.featured ? "l-price-stack" : "l-price-wrap"}>
-        <article class={`l-price-card${plan.featured ? " is-featured" : ""}`} data-price-card>
-          <div class={`l-price-card__top is-${plan.accent}`}>
-            <span class={`l-pill l-pill--${plan.featured ? "solid" : "ghost"} l-pill--sm`}>{plan.tag}</span>
-            <span class="l-price-card__num">{plan.num}</span>
-          </div>
-          <div class="l-price-card__body">
+        <article class={`l-price-card l-price-card--split${plan.featured ? " is-featured" : ""}`} data-price-card>
+          <div class="l-price-card__info">
+            <div class={`l-price-card__top is-${plan.accent}`}>
+              <span class={`l-pill l-pill--${plan.featured ? "solid" : "ghost"} l-pill--sm`}>{plan.tag}</span>
+            </div>
             <h3 class="l-price-card__title">{plan.name}</h3>
             <p class="l-price-card__blurb">{plan.blurb}</p>
+            <ul class="l-price-card__list">
+              {plan.points.map((pt) => (
+                <li data-price-point><span class="l-studio__box" aria-hidden="true"><DrawnIcon name="tick" small /></span><span>{pt}</span></li>
+              ))}
+            </ul>
+          </div>
+          <div class="l-price-card__buy">
             <div class="l-price-card__price-block">
-              <div class="l-price-card__price-row">
+              <div class={`l-price-card__price-row${plan.featured ? " u-postage l-price-card__stamp" : ""}`}>
                 <span class="l-price-card__currency">$</span>
                 <span class="l-price-card__amount" data-price-amount>{plan.price}</span>
-                <span class="l-price-card__per">
-                  {plan.per === "free" ? <>free<br />to look</> : <>per<br />application</>}
-                </span>
+                <span class="l-price-card__per">{plan.per === "free" ? "free to look" : "per application"}</span>
               </div>
               <p class="l-price-card__period">{plan.periodLabel}</p>
             </div>
-            <ul class="l-price-card__list">
-              {plan.points.map((pt) => (
-                <li data-price-point><span class="l-studio__box" aria-hidden="true">✓</span><span>{pt}</span></li>
-              ))}
-            </ul>
             <div class="l-price-card__foot">
               <Cta href={plan.href} tone={plan.featured ? "blue" : "white"} label={plan.cta} />
             </div>
@@ -49,7 +49,7 @@ const { page = false } = Astro.props;
 
   <button type="button" class="l-pricing__accordion" aria-expanded={page ? "true" : "false"} aria-controls="pricing-ledger" data-ledger-toggle data-rise>
     <span>Compare every feature &amp; market costs</span>
-    <svg class="l-pricing__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+    <DrawnIcon name="chevron" small class="l-pricing__chevron" />
   </button>
   <div class="l-pricing__ledger-wrap" id="pricing-ledger" hidden={!page}>
     <div class="l-pricing__ledger-grid">
@@ -86,7 +86,7 @@ const { page = false } = Astro.props;
           </ul>
         </div>
         <div class="l-pricing__stack-laura">
-          <img src="/laura/stack.png" alt="Laura carrying a tall stack of application folders" width="393" height="963" loading="lazy" />
+          <img src="/laura/stack.svg" alt="Laura carrying a tall stack of application folders" width="393" height="963" loading="lazy" />
         </div>
       </aside>
     </div>
