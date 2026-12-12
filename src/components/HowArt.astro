@@ -29,7 +29,7 @@ const days = Array.from({ length: 35 }, (_, i) => {
   const cls = ["l-art__day", day === 5 && "is-today", m && `is-due is-${m.tone}`, !day && "is-off"].filter(Boolean).join(" ");
   return { day, m, cls, order: m ? 1 + dueKeys.indexOf(String(day)) : 0 };
 });
-const check = `<svg viewBox="0 0 16 16" class="l-art__check" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>`;
+const check = `<svg viewBox="0 0 16 16" class="l-art__check u-drawn-sm" aria-hidden="true"><path d="M3.4 8.6c1.1.9 2.1 1.9 3 3.1 1.8-2.6 3.8-4.9 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>`;
 ---
 {name === "sources" && (
   <div class="l-art l-art--sources">
@@ -42,7 +42,7 @@ const check = `<svg viewBox="0 0 16 16" class="l-art__check" aria-hidden="true">
     <div class="l-art__card l-art__found" data-a="pop" style={d(4)}>
       <div class="l-art__row">
         <span class="l-art__live"><i></i>Searching</span>
-        <svg viewBox="0 0 24 24" class="l-art__clock" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path class="l-art__hand" d="M12 12V6" /></svg>
+        <svg viewBox="0 0 24 24" class="l-art__clock u-drawn-sm" aria-hidden="true"><path d="M12 3.2c4.9-.2 8.8 3.8 8.6 8.8-.2 4.8-4.1 8.6-8.9 8.5-4.8-.2-8.5-4.1-8.4-8.9.2-4.6 4-8.3 8.7-8.4" /><path class="l-art__hand" d="M12 12V6" /></svg>
       </div>
       <b class="l-art__big"><span data-a="count" data-to="14" style={d(5)}>+14</span> <small>new calls today</small></b>
       <span class="l-art__muted">Last checked 2 min ago</span>
@@ -72,6 +72,7 @@ const check = `<svg viewBox="0 0 16 16" class="l-art__check" aria-hidden="true">
     </div>
     <div class="l-art__card l-art__held" data-a="held" style={d(8)}>
       <span class="l-art__muted">Held back</span>
+      <span class="u-stamp l-art__stamp">Not a fit</span>
       <b>Oil Painting Prize 2027</b>
       <span class="l-art__muted">Painting only, not your medium</span>
     </div>
@@ -120,7 +121,7 @@ const check = `<svg viewBox="0 0 16 16" class="l-art__check" aria-hidden="true">
     </div>
     <div class="l-art__stack">
       <div class="l-art__card l-art__toast" data-a="toast" style={d(6)}>
-        <svg viewBox="0 0 24 24" class="l-art__bell" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></svg>
+        <svg viewBox="0 0 24 24" class="l-art__bell u-drawn-sm" aria-hidden="true"><path d="M6.3 16.6c.7-1.2.9-2.6.9-4-.1-3.3 2-6 4.6-6.1 2.6 0 4.7 2.6 4.6 5.9 0 1.5.3 2.9 1 4.2-3.7.3-7.4.3-11.1 0" /><path d="M10.2 19.6c.9 1.4 2.8 1.4 3.6 0" /></svg>
         <span><b>Signal/Noise closes in 4 days</b><span class="l-art__muted">Your application is ready to review</span></span>
       </div>
       <ul class="l-art__card l-art__next" data-a="in" style={d(1.5)}>

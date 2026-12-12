@@ -1,36 +1,47 @@
 ---
 import { CALLS } from "../data/content";
 import Heading from "./Heading.astro";
-const tilts = [-2, 1.5, -1, 2, -1.5, 1];
+/**
+ * "On her desk this week": on desktop the section is one screen tall and pinned; only the column of tickets in the
+ * middle moves with the scroll, the heading stays on the left and Laura peeks up from the bottom-right corner the
+ * whole time, in her own column, so the tickets never cover her. Smaller screens: a plain column.
+ * The stub (days left) is on the right behind a vertical tear line with real notches.
+ */
+const tilts = [-1.5, 1, -0.75, 1.5, -1, 0.75];
 ---
 <section class="l-calls" data-calls>
-  <div class="l-calls__pin" data-calls-pin>
-    <div class="l-calls__head"><Heading lines={CALLS.title} /></div>
-    <div class="l-calls__viewport">
-      <div class="l-calls__track" data-calls-track>
-        {CALLS.items.map((c, i) => (
-          <article class="l-call" style={`--tilt: ${tilts[i % 6]}deg`} data-call>
-            <div class="l-call__top">
-              <span class="l-pill l-pill--ghost l-pill--sm">{c.type}</span>
-              <span class="l-call__loc">{c.location}</span>
+  <div class="l-calls__inner" data-calls-pin>
+    <div class="l-calls__head"><Heading lines={CALLS.title} doodle="spark" /></div>
+    <div class="l-calls__window">
+    <ol class="l-calls__list" data-calls-track>
+      {CALLS.items.map((c, i) => (
+        <li class="l-call" style={`--tilt: ${tilts[i % tilts.length]}deg`} data-call>
+          <div class="l-call__paper">
+            <div class="l-call__main">
+              <div class="l-call__top">
+                <span class="l-pill l-pill--ghost l-pill--sm">{c.type}</span>
+                <span class="l-call__loc">{c.location}</span>
+              </div>
+              <h3 class="l-call__title">{c.title}</h3>
+              <p class="l-call__org">{c.org}</p>
+              <dl class="l-call__meta">
+                <div><dt>Award</dt><dd>{c.award}</dd></div>
+                <div><dt>Entry</dt><dd>{c.fee}</dd></div>
+                <div><dt>For</dt><dd>{c.mediums.join(", ")}</dd></div>
+              </dl>
             </div>
-            <h3 class="l-call__title">{c.title}</h3>
-            <p class="l-call__org">{c.org}</p>
-            <dl class="l-call__meta">
-              <div><dt>Award</dt><dd>{c.award}</dd></div>
-              <div><dt>Entry</dt><dd>{c.fee}</dd></div>
-              <div><dt>For</dt><dd>{c.mediums.join(", ")}</dd></div>
-            </dl>
             <div class="l-call__deadline">
               <span class="l-call__days" data-count={c.daysLeft}>{c.daysLeft}</span>
-              <span class="l-call__left">days<br />left</span>
+              <span class="l-call__left">days left</span>
+              {c.daysLeft <= 7 && <span class="u-stamp l-call__stamp">Closing soon</span>}
             </div>
-          </article>
-        ))}
-        <div class="l-calls__laura" data-calls-laura>
-          <img src="/laura/folder.png" alt="Laura with a folder under her arm" width="578" height="1202" loading="lazy" />
-        </div>
-      </div>
+          </div>
+        </li>
+      ))}
+    </ol>
+    </div>
+    <div class="l-calls__laura" aria-hidden="true">
+      <img src="/laura/folder.svg" alt="" width="578" height="1202" loading="lazy" data-calls-laura />
     </div>
   </div>
 </section>

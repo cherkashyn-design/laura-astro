@@ -1,0 +1,54 @@
+---
+/** Hand-drawn marks that sit next to a heading, the way a designer scribbles on a printout.
+    One per heading at most. Colour comes from `color` (a CSS colour or var), sun by default. */
+export type DoodleShape = "burst" | "rays" | "squiggle" | "spark" | "arrow" | "quote" | "loop-arrow";
+interface Props { shape: DoodleShape; color?: string; class?: string }
+const { shape, color = "var(--c-sun)", class: cls = "" } = Astro.props;
+---
+<svg class={`u-doodle u-doodle--${shape} ${cls}`} viewBox="0 0 100 100" aria-hidden="true" data-doodle style={`--doodle: ${color}`}>
+  {/* Every mark is a marker stroke, roughened by the #l-rough filter (Base.astro), so none reads as clean vector. */}
+  {shape === "burst" && (
+    <>
+      <path class="is-line" d="M50 8c1 8 0 14 -1 20" /><path class="is-line" d="M78 20c-4 6 -9 11 -14 15" />
+      <path class="is-line" d="M92 50c-8 1 -14 0 -21 -1" /><path class="is-line" d="M79 80c-5 -5 -10 -9 -15 -14" />
+      <path class="is-line" d="M50 92c0 -7 1 -14 1 -21" /><path class="is-line" d="M21 79c5 -5 9 -10 14 -14" />
+      <path class="is-line" d="M8 50c7 -1 14 0 21 1" /><path class="is-line" d="M22 21c4 5 9 10 14 14" />
+    </>
+  )}
+  {shape === "rays" && (
+    <>
+      {/* three strokes fanning out from the bottom-left corner (where the thing they point at sits) */}
+      <path class="is-line" d="M16 62c1-15 2-28 4-42" />
+      <path class="is-line" d="M30 72c12-12 24-23 36-34" />
+      <path class="is-line" d="M36 88c16-1 30-2 46-4" />
+    </>
+  )}
+  {shape === "squiggle" && (
+    <path class="is-line" d="M6 62c10-18 22-20 26-8s-6 24-14 16 6-30 26-30 18 26 6 28-10-16 6-26 30 6 38 20" />
+  )}
+  {shape === "spark" && (
+    <>
+      <path class="is-line" d="M48 10c3 20 10 32 38 38c-26 5 -34 14 -38 40c-4 -25 -12 -34 -38 -39c25 -5 34 -16 38 -39z" />
+      <path class="is-line is-thin" d="M84 8c1 5 3 8 9 9c-6 1 -8 4 -9 9c-1 -5 -3 -8 -9 -9c6 -1 8 -4 9 -9z" />
+    </>
+  )}
+  {shape === "quote" && (
+    <>
+      {/* two marker commas: a round head and a tail that flicks up and out */}
+      <circle class="is-dot" cx="30" cy="62" r="13" /><path class="is-line" d="M40 58c2 -14 -2 -28 -14 -38" />
+      <circle class="is-dot" cx="72" cy="62" r="13" /><path class="is-line" d="M82 58c2 -14 -2 -28 -14 -38" />
+    </>
+  )}
+  {shape === "loop-arrow" && (
+    <>
+      <path class="is-line" d="M90 8c-18 4 -30 14 -30 28c0 12 14 14 16 4s-14 -14 -26 -2c-14 14 -18 34 -22 54" />
+      <path class="is-line" d="M14 78l14 16l12 -18" />
+    </>
+  )}
+  {shape === "arrow" && (
+    <>
+      <path class="is-line" d="M10 18c22-6 44 0 46 18s-24 22-22 6 30-18 44 8 6 36 0 42" />
+      <path class="is-line" d="M62 82l16 10 8-18" />
+    </>
+  )}
+</svg>

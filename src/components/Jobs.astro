@@ -3,7 +3,7 @@ import { JOBS } from "../data/content";
 import Heading from "./Heading.astro";
 ---
 <section class="l-jobs" data-jobs aria-labelledby="l-jobs-title">
-  <div class="l-jobs__head"><Heading lines={JOBS.title} id="l-jobs-title" /></div>
+  <div class="l-jobs__head"><Heading lines={JOBS.title} id="l-jobs-title" doodle="rays" /></div>
   <ol class="l-jobs__grid">
     {JOBS.items.map((j, i) => (
       <li class="l-job" data-card>

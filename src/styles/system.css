@@ -1,0 +1,2145 @@
+/* =================================================================================================================
+   Laura · design system layer (11 Dec 2026)
+   Direction: "Laura's studio desk". The landing is a desk of real paper things: warm paper, a grid desk mat, tickets
+   with perforated stubs, postage stamps, rubber stamps and stickers. Laura's drawings, the blue and Archivo stay.
+
+   Loaded last (Base.astro), so it wins over laura.css and motion.css. Everything new lives here; when the system is
+   approved, the older layers get folded in and this note becomes the source of truth.
+
+   THREE MOTIFS, each with one job — do not mix them on one element:
+   1. Ticket / stamp (perforation)  → things about calls and money: call cards, the $1 price, deadlines.
+   2. Paper                          → surfaces: grain on the page, grid only on "work" surfaces (desk mat, app stage).
+   3. Sticker                        → accents: one word per heading at most, the hero pills. Ink outline + hard shadow.
+
+   RULES
+   - Ink outline (2px) marks every object you can touch or that sits "on the desk": buttons, pills, cards.
+   - Hard shadow = pressable. Buttons always carry it; cards get it only on hover; static things never.
+   - Tilt only on loose paper (cards, stickers, pills): ±1–3°. Never on text blocks or the app stage.
+   - Warm "sun" = time and attention: deadline stubs, CTA hover, stickers. Stamp red = rubber stamps only.
+   - Spacing comes from the --s-* scale (4px grid). No raw px for padding/margin/gap in new code.
+
+   BREAKPOINTS (media queries can't read custom properties, so they are written out):
+   600 (large phone) · 900 (tablet → desktop layout) · 1200 (laptop) · 1440 (wide, content stops at --l-max)
+   ================================================================================================================= */
+
+/* ------------------------------------------------------------------------------------------------------- tokens */
+.laura {
+  /* colour */
+  --c-blue: #143cfa;
+  --c-ink: #0f172a;
+  --c-paper: #f6f1e7;          /* the page: warm paper */
+  --c-card: #fffdf8;           /* things lying on the paper */
+  --c-desk: #fbf7ef;           /* the desk mat under the grid */
+  --c-grid: rgba(20, 60, 250, 0.075);
+  --c-pink: #fde8f1;
+  --c-sky: #eef2ff;
+  --c-sun: #ffc93c;            /* warm accent: deadlines, CTA hover, stickers */
+  --c-sun-soft: #fff0c2;
+  --c-stamp: #e0412f;          /* rubber stamps only */
+
+  /* spacing: 4px grid */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px;
+  --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px; --s-10: 128px;
+
+  /* shape */
+  --r-sm: 8px; --r-md: 16px; --r-lg: 24px; --r-xl: 32px; --r-sheet: 40px; --r-pill: 999px;
+  --stroke: 2px;
+  --sh-hard-sm: 2px 2px 0 var(--c-ink);
+  --sh-hard: 4px 4px 0 var(--c-ink);
+  --sh-hard-lg: 6px 6px 0 var(--c-ink);
+  --sh-soft: 0 1px 2px rgba(15, 23, 42, 0.05), 0 18px 40px -24px rgba(15, 23, 42, 0.28);
+
+  /* motion: one vocabulary, ease-out, no bounce */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --d-press: 120ms; --d-fast: 200ms; --d-base: 350ms; --d-slow: 600ms;
+
+  /* the old names point at the new values, so untouched sections follow along */
+  --l-blue: var(--c-blue);
+  --l-ink: var(--c-ink);
+  --l-cream: var(--c-paper);
+  --l-paper: var(--c-card);
+  --l-radius: var(--r-md);
+  --l-out: var(--ease-out);
+}
+
+/* ------------------------------------------------------------------------------------------------ motif: paper */
+/* Grain: a tiny SVG noise tile on the page. No fixed layer, no blend modes: it scrolls with the page for free. */
+html body { background: var(--c-paper, #f6f1e7); }
+.laura {
+  background-color: var(--c-paper);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .26 0 0 0 0 .16 0 0 0 .38 -.17'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+}
+/* Grid: the desk mat. Only on surfaces where Laura works (calls desk, How it works stage). */
+.u-grid {
+  background-color: var(--c-desk);
+  background-image:
+    linear-gradient(var(--c-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--c-grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: -1px -1px;
+}
+
+/* ---------------------------------------------------------------------------------------------- motif: sticker */
+.u-sticker {
+  display: inline-block;
+  padding: 0 0.12em 0.02em;
+  background: var(--c-sun);
+  border: max(3px, 0.03em) solid var(--c-ink);
+  border-radius: 0.14em;
+  box-shadow: 0.05em 0.05em 0 var(--c-ink);
+  rotate: -3deg;
+  line-height: 0.92;
+}
+
+/* ------------------------------------------------------------------------------------- motif: ticket and stamps */
+/* Ticket stub: a dashed tear line with two half-round notches. Put .u-stub on the stub; the card clips the notches. */
+.u-stub { position: relative; border-top: var(--stroke) dashed var(--c-ink); }
+.u-stub::before, .u-stub::after {
+  content: ""; position: absolute; top: -15px; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--notch-bg, var(--c-paper)); border: var(--stroke) solid var(--c-ink);
+}
+.u-stub::before { left: -15px; }
+.u-stub::after { right: -15px; }
+
+/* Postage stamp edge (perforated all round). Used for the $1 price. */
+.u-postage {
+  --r: 5px;
+  padding: calc(2 * var(--r));
+  -webkit-mask:
+    radial-gradient(var(--r), #0000 98%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)),
+    linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r));
+  mask:
+    radial-gradient(var(--r), #0000 98%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)),
+    linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r));
+}
+
+/* Rubber stamp: red, slightly worn, set at an angle. */
+.u-stamp {
+  display: inline-block;
+  padding: var(--s-1) var(--s-2);
+  border: 3px solid currentColor; border-radius: var(--r-sm);
+  color: var(--c-stamp);
+  font: 800 13px/1 var(--l-font-archivo), ui-sans-serif, system-ui, sans-serif;
+  font-variation-settings: "wdth" 62; letter-spacing: 0.06em; text-transform: uppercase;
+  rotate: -8deg;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='1'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.8 1.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='1'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.8 1.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");
+}
+
+/* ------------------------------------------------------------------------------------------- component: buttons */
+/* CTA: ink outline and a hard shadow. Hover lifts it off the paper and fills it with sun; press pushes it flat. */
+.laura .l-cta {
+  border: var(--stroke) solid var(--c-ink);
+  box-shadow: var(--sh-hard);
+  transition: color var(--d-base) var(--ease-out), transform var(--d-fast) var(--ease-out), box-shadow var(--d-fast) var(--ease-out);
+}
+.laura .l-cta__dot { background: var(--c-sun); color: var(--c-ink); border: var(--stroke) solid var(--c-ink); }
+.laura .l-cta__fill { background: var(--c-sun); }
+@media (hover: hover) and (pointer: fine) {
+  .laura .l-cta:hover { color: var(--c-ink); border-color: var(--c-ink); transform: translate(-2px, -2px); box-shadow: var(--sh-hard-lg); }
+  .laura .l-cta:hover .l-cta__dot { background: var(--c-ink); color: var(--c-sun); }
+}
+.laura .l-cta:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--c-ink); transition-duration: var(--d-press); }
+.laura .l-cta--white { background: var(--c-card); }
+
+/* Pills: paper tags with an ink outline. */
+.laura .l-pill { border: var(--stroke) solid var(--c-ink); }
+.laura .l-pill--ghost { background: var(--c-card); }
+.laura .l-pill--sm { border-width: 1.5px; }
+.laura .l-pill:is(a, summary) { transition: background-color var(--d-fast) var(--ease-out), transform var(--d-fast) var(--ease-out), box-shadow var(--d-fast) var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .laura .l-pill:is(a, summary):hover { background: var(--c-sun-soft); transform: translate(-1px, -1px); box-shadow: var(--sh-hard-sm); }
+}
+.laura .l-pill:is(a, summary):active { transform: translate(1px, 1px); box-shadow: none; }
+
+/* --------------------------------------------------------------------------------------------------- nav */
+.laura .l-nav__mark { background: var(--c-card); border: var(--stroke) solid var(--c-ink); border-radius: var(--r-sm); }
+.laura .l-nav__link { border: var(--stroke) solid var(--c-ink); }
+
+/* --------------------------------------------------------------------------------------------------- hero */
+/* Pills become stickers slapped round the headline. */
+.laura .l-hero__pill { box-shadow: var(--sh-hard-sm); }
+.laura .l-hero__pill--1 { rotate: -6deg !important; }
+.laura .l-hero__pill--2 { rotate: 5deg !important; background: var(--c-sun-soft); border-color: var(--c-ink); }
+.laura .l-hero__pill--3 { rotate: 3deg !important; }
+/* The sticker word in the headline sits a touch lower so its box doesn't crowd the first line. */
+.laura .l-hero__title .u-sticker { margin-top: 0.06em; }
+@media (max-width: 899px) {
+  /* Phones: the three pills sit on one wrapped row above the headline, not a stack of three. */
+  .laura .l-hero__head { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-2) var(--s-2); }
+  .laura .l-hero__title { order: 2; width: 100%; margin-top: var(--s-4); }
+  .laura .l-hero__pill { position: static; order: 1; height: 32px; padding-inline: var(--s-3); }
+}
+
+/* Bands under the hero: inked edges, like tape. */
+.laura .l-band { border-block: var(--stroke) solid var(--c-ink); }
+.laura .l-band--outline { background: var(--c-card); }
+
+/* --------------------------------------------------------------------------------------------- calls: the desk */
+/* The section is a desk mat: a gridded sheet with an ink edge; the cards are tickets lying on it. */
+.laura .l-calls {
+  margin-inline: var(--s-2);
+  border: var(--stroke) solid var(--c-ink);
+  border-radius: var(--r-lg);
+  overflow: clip;
+  --notch-bg: var(--c-desk);
+}
+@media (min-width: 900px) { .laura .l-calls { margin-inline: var(--s-5); border-radius: var(--r-sheet); } }
+.laura .l-calls__pin { padding-block: var(--s-9) var(--s-8); }
+@media (min-width: 900px) { .laura .l-calls__pin { padding-block: var(--s-8); } }
+
+/* The ticket */
+.laura .l-call {
+  background: var(--c-card);
+  border: var(--stroke) solid var(--c-ink);
+  border-radius: var(--r-lg);
+  box-shadow: none;
+  /* GSAP writes rotate/translate: none inline when it animates the wave, so the paper tilt and the hover lift need
+     !important to sit on top of its transform (they compose with it, they don't fight it). */
+  rotate: var(--tilt, 0deg) !important;
+  padding: var(--s-5);
+  gap: var(--s-2);
+  transition: rotate var(--d-slow) var(--ease-out), translate var(--d-base) var(--ease-out), box-shadow var(--d-base) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .laura .l-call:hover { rotate: 0deg !important; translate: -3px -6px !important; box-shadow: var(--sh-hard-lg); }
+}
+.laura .l-call__title { margin-top: var(--s-3); }
+.laura .l-call__org { color: var(--l-ink-2); }
+.laura .l-call__meta { border-top: 1px solid var(--l-rule); padding-top: var(--s-3); }
+
+/* The stub: sun yellow, torn off along the dashes. */
+.laura .l-call__deadline {
+  margin: var(--s-2) calc(-1 * var(--s-5)) calc(-1 * var(--s-5));
+  padding: var(--s-4) var(--s-5) var(--s-4);
+  background: var(--c-sun);
+  border-top: var(--stroke) dashed var(--c-ink);
+  align-items: flex-end;
+}
+.laura .l-call__days { font-variant-numeric: tabular-nums; }
+.laura .l-call__stamp { position: absolute; right: var(--s-4); top: 50%; translate: 0 -50%; background: rgba(255, 255, 255, 0.35); }
+
+/* Laura's folder walks along the mat; keep her inside the sheet's rounded edge. */
+.laura .l-calls__laura img { filter: drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff); }
+
+@media (prefers-reduced-motion: reduce) {
+  .laura .l-cta, .laura .l-pill, .laura .l-call { transition: none; }
+  .laura .l-cta:active, .laura .l-pill:active { transform: none; }
+}
+
+/* Phones: the cards scroll sideways by touch; the bar under them is noise on a desk. */
+@media (max-width: 899px) {
+  .laura .l-calls__viewport { scrollbar-width: none; }
+  .laura .l-calls__viewport::-webkit-scrollbar { display: none; }
+  .laura .l-call { width: min(300px, 78vw); }
+}
+
+/* =================================================================================================================
+   PASS 2 (11 Dec 2026): the Purpose Talent approach — printed paper, dealt headings, sheets that slide over,
+   outlined cards with colour, scribbles. Rules added to the system:
+   - Print grain sits on top of everything (illustrations included), like ink on paper; the page itself is flat.
+   - Headings: words are dealt in with a twist; lines rest a degree or two off straight. One scribble per heading.
+   - Sheets: a section that changes colour arrives as a sheet with 40px corners (24px on phones). Two moments on
+     desktop let the section behind stay put and sink back while the next sheet slides over it.
+   - Card titles are Archivo condensed caps (display voice); body stays Geist.
+   - Illustration cut-out (white sticker edge) only where Laura stands over colour or type: hero, calls, quote, FAQ.
+   ================================================================================================================= */
+
+/* ------------------------------------------------------------------------------------------------- print grain */
+.laura { background-image: none; }
+.laura::after {
+  content: ""; position: fixed; inset: 0; z-index: 65; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .36 0 0 0 0 .26 0 0 0 1.1 -.42'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+}
+@media print { .laura::after { display: none; } }
+
+/* ------------------------------------------------------------------------------------- illustration cut-out */
+/* One even white edge round the silhouette (an SVG filter in Base.astro), instead of four offset drop-shadows,
+   which stepped on diagonals and left notches. */
+.laura .u-cutout,
+.laura .l-hero__laura img,
+.laura .l-calls__laura img,
+.laura .l-manifesto__laura img,
+.laura .l-faq__laura img { filter: url(#l-cutout); }
+
+/* ------------------------------------------------------------------------------------------------- scribbles */
+.u-doodle {
+  display: inline-block; width: 0.78em; height: 0.78em; margin-left: 0.14em;
+  vertical-align: top; overflow: visible; rotate: 10deg; color: var(--doodle, var(--c-sun));
+}
+.u-doodle .is-fill { fill: currentColor; stroke: var(--c-ink); stroke-width: 3; stroke-linejoin: round; }
+.u-doodle .is-line { fill: none; stroke: currentColor; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.u-doodle--squiggle, .u-doodle--arrow { width: 0.9em; }
+
+/* ------------------------------------------------------------------------------------------------- headings */
+.laura .l-h2, .laura .l-tour__h2, .laura .l-footer__title { line-height: 0.92; }
+.laura [data-heading] .line, .laura [data-heading] > div { will-change: auto; }
+
+/* ------------------------------------------------------------------------------------------- shared: card */
+/* Card titles take the display voice. */
+.laura .l-job__title, .laura .l-aud-card__title, .laura .l-feature__title, .laura .l-price-card__title {
+  font-family: var(--l-font-archivo), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 800; font-variation-settings: "wdth" 62; text-transform: uppercase;
+  font-size: clamp(26px, 2.3vw, 34px); line-height: 0.95; letter-spacing: 0;
+}
+/* Number badges: a small sun sticker. */
+.laura .l-job__num, .laura .l-aud-card__num, .laura .l-price-card__num {
+  display: inline-grid; place-items: center; min-width: 32px; height: 32px; padding: 0 var(--s-2);
+  border: var(--stroke) solid var(--c-ink); border-radius: var(--r-pill);
+  background: var(--c-sun); color: var(--c-ink); letter-spacing: 0.02em; rotate: -6deg;
+}
+
+/* Cards on paper: outline, 24px corners, a loose tilt that straightens on hover. GSAP writes rotate/translate
+   inline while it animates them, so the resting tilt and the hover need !important (they compose with GSAP). */
+.laura .l-job, .laura .l-aud-card, .laura .l-feature, .laura .l-price-card {
+  border: var(--stroke) solid var(--c-ink); border-radius: var(--r-lg);
+  background: var(--c-card); box-shadow: none; overflow: hidden;
+  rotate: var(--tilt, 0deg) !important;
+  transition: rotate var(--d-slow) var(--ease-out), translate var(--d-base) var(--ease-out), box-shadow var(--d-base) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .laura .l-job:hover, .laura .l-aud-card:hover, .laura .l-aud-card:nth-child(odd):hover, .laura .l-aud-card:nth-child(even):hover,
+  .laura .l-feature:hover, .laura .l-price-wrap:hover .l-price-card, .laura .l-price-stack:hover .l-price-card {
+    rotate: 0deg !important; translate: -3px -6px !important; box-shadow: var(--sh-hard-lg);
+  }
+}
+.laura .l-job:nth-child(3n+1), .laura .l-aud-card:nth-child(3n+1), .laura .l-feature:nth-child(4n+1) { --tilt: -1.5deg; }
+.laura .l-job:nth-child(3n+2), .laura .l-aud-card:nth-child(3n+2), .laura .l-feature:nth-child(4n+2) { --tilt: 1deg; }
+.laura .l-job:nth-child(3n+3), .laura .l-aud-card:nth-child(3n+3), .laura .l-feature:nth-child(4n+3) { --tilt: -0.75deg; }
+.laura .l-feature:nth-child(4n+4) { --tilt: 1.75deg; }
+
+/* --------------------------------------------------------------------------------------------- three jobs */
+.laura .l-jobs { position: relative; z-index: 1; }
+.laura .l-jobs__grid { gap: var(--s-6); }
+.laura .l-job__art { background: transparent; border-bottom: 0; padding: var(--s-2) var(--s-5) 0; }
+.laura .l-job__caption { padding: var(--s-5) var(--s-5) var(--s-4); gap: var(--s-3); }
+.laura .l-job__body { color: var(--l-ink-2); }
+
+/* ------------------------------------------------------------------------------- sheets (colour changes) */
+.laura .l-tour, .laura .l-audience, .laura .l-pricing { position: relative; }
+/* How it works: Laura's desk. A gridded sheet that slides over the three jobs. */
+.laura .l-tour {
+  z-index: 2;
+  border-top: var(--stroke) solid var(--c-ink);
+  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+}
+.laura .l-tour__stage, .laura .l-tour__mobile-shot {
+  background: var(--c-card); border: var(--stroke) solid var(--c-ink); border-radius: var(--r-lg); box-shadow: var(--sh-hard);
+}
+.laura .l-tour__caption { border-color: rgba(15, 23, 42, 0.16); }
+.laura .l-tour__progress { height: 4px; border-radius: 4px; }
+/* "Held back" in step 2 gets Laura's rubber stamp. */
+.laura .l-art__held { position: relative; }
+.laura .l-art__stamp { position: absolute; right: 0.8em; top: 50%; translate: 0 -50%; font-size: 0.72em; }
+
+/* Built for your practice: a dark sheet; the cards are paper on it. */
+.laura .l-audience {
+  z-index: 3;
+  margin-top: calc(-1 * var(--r-sheet));
+  background: var(--c-ink); color: var(--c-paper);
+  border-radius: var(--r-sheet);
+}
+.laura .l-audience .l-h2 { color: var(--c-paper); }
+.laura .l-audience__also { color: rgba(246, 241, 231, 0.7); }
+.laura .l-aud-card { border-color: var(--c-ink); color: var(--c-ink); }
+.laura .l-aud-card__art { background: transparent; padding-top: var(--s-7); }
+.laura .l-aud-card__num { top: var(--s-4); left: var(--s-4); }
+.laura .l-aud-card__caption { padding: var(--s-5); }
+.laura .l-aud-card__kept { color: var(--l-ink-2); border-top: 1.5px dashed rgba(15, 23, 42, 0.3); padding-top: var(--s-3); margin-top: var(--s-3); }
+.laura .l-audience__grid { gap: var(--s-6); }
+.laura .l-calls { margin-top: var(--s-6); }
+
+/* --------------------------------------------------------------------------------------------- features */
+/* Four cards dealt from a deck: each has its own ink colour for the frame and the icon. */
+.laura .l-features__grid { gap: var(--s-6); }
+.laura .l-feature { padding: var(--s-6) var(--s-5) var(--s-5); display: grid; align-content: start; gap: var(--s-3); border-width: 3px; }
+.laura .l-feature:nth-child(4n+1) { --ink: var(--c-blue); --tint: var(--c-sky); }
+.laura .l-feature:nth-child(4n+2) { --ink: #d99a00; --tint: var(--c-sun-soft); }
+.laura .l-feature:nth-child(4n+3) { --ink: var(--c-stamp); --tint: var(--c-pink); }
+.laura .l-feature:nth-child(4n+4) { --ink: var(--c-ink); --tint: #ece6da; }
+.laura .l-feature { border-color: var(--ink); }
+.laura .l-feature__icon {
+  width: 72px; height: 72px; padding: 12px; margin-bottom: var(--s-3);
+  border-radius: 50%; background: var(--tint); color: var(--ink); stroke-width: 2.25;
+}
+@media (hover: hover) and (pointer: fine) { .laura .l-feature:hover .l-feature__icon { color: var(--ink); translate: 0 -2px; } }
+.laura .l-feature__body { color: var(--l-ink-2); }
+
+/* ------------------------------------------------------------------------------------------ quote */
+.laura .l-manifesto { position: relative; z-index: 1; }
+.laura .l-quote__text { max-width: 1040px; }
+.laura .l-manifesto__laura { right: var(--l-wrap); bottom: var(--s-5); width: clamp(110px, 11vw, 180px); }
+.laura .l-quote__block { position: relative; }
+.laura .l-quote__block::before {
+  content: "“"; position: absolute; left: 50%; top: -0.5em; translate: -50% 0; rotate: -8deg;
+  font: 800 clamp(120px, 14vw, 220px)/1 var(--l-font-archivo), sans-serif; font-variation-settings: "wdth" 62;
+  color: var(--c-sun); -webkit-text-stroke: 3px var(--c-ink); pointer-events: none; z-index: -1;
+}
+@media (max-width: 1199px) { .laura .l-manifesto__laura { position: relative; right: auto; bottom: auto; margin: var(--s-6) auto 0; width: 140px; } }
+
+/* ------------------------------------------------------------------------------------------ pricing */
+.laura .l-pricing {
+  z-index: 2;
+  background: var(--c-sun-soft);
+  border: var(--stroke) solid var(--c-ink);
+  border-radius: var(--r-sheet);
+  margin-inline: var(--s-2);
+}
+@media (min-width: 900px) { .laura .l-pricing { margin-inline: var(--s-5); } }
+.laura .l-price-card__top { border-bottom: var(--stroke) solid var(--c-ink); }
+.laura .l-price-card.is-featured .l-price-card__top { background: var(--c-blue); }
+/* The featured plan sits on a little deck of cards, like Purpose's stacked values. */
+.laura .l-price-stack::before, .laura .l-price-stack::after {
+  content: ""; position: absolute; inset: 0; border: var(--stroke) solid var(--c-ink); border-radius: var(--r-lg); translate: none;
+}
+.laura .l-price-stack::before { background: var(--c-pink); rotate: -3deg; }
+.laura .l-price-stack::after { background: var(--c-sky); rotate: 2deg; }
+.laura .l-price-stack .l-price-card { position: relative; z-index: 1; }
+/* $1 per application is a postage stamp. */
+.laura .l-price-card__stamp {
+  --r: 6px;
+  display: inline-flex; width: max-content; padding: var(--s-4) var(--s-5) var(--s-4) var(--s-4);
+  background: var(--c-sun); rotate: -3deg; transform-origin: 0 100%;
+}
+.laura .l-price-card .l-studio__box { border: 1.5px solid var(--c-ink); border-radius: 6px; }
+.laura .l-pricing__accordion { border: var(--stroke) solid var(--c-ink); border-radius: var(--r-md); background: var(--c-card); }
+.laura .l-pricing__save { rotate: -4deg !important; box-shadow: var(--sh-hard-sm); }
+
+/* ------------------------------------------------------------------------------------------ FAQ */
+.laura .l-chat__q { border: var(--stroke) solid var(--c-ink); background: var(--c-card); }
+.laura .l-chat__item.is-open .l-chat__q { background: var(--c-sun); border-color: var(--c-ink); }
+.laura .l-chat__bubble { border: var(--stroke) solid var(--c-ink); box-shadow: var(--sh-hard); }
+.laura .l-chat__avatar img { border: var(--stroke) solid var(--c-ink); border-radius: 50%; background: var(--c-card); }
+
+/* ------------------------------------------------------------------------------------------ phones */
+@media (max-width: 899px) {
+  .laura { --r-sheet: 24px; }
+  .laura .l-job, .laura .l-aud-card, .laura .l-feature { --tilt: 0deg; }
+  .laura .l-job:nth-child(odd), .laura .l-aud-card:nth-child(odd), .laura .l-feature:nth-child(odd) { --tilt: -1deg; }
+  .laura .l-job:nth-child(even), .laura .l-aud-card:nth-child(even), .laura .l-feature:nth-child(even) { --tilt: 1deg; }
+  .laura .l-audience__grid, .laura .l-features__grid, .laura .l-jobs__grid { gap: var(--s-5); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .laura .l-job, .laura .l-aud-card, .laura .l-feature, .laura .l-price-card { transition: none; }
+}
+
+/* Sink: the section behind a sliding sheet shrinks a little and tips back (motion.ts sheets() drives --sink 0→1). */
+.laura [data-sink] { scale: calc(1 - 0.07 * var(--sink, 0)); rotate: calc(-1.2deg * var(--sink, 0)); transform-origin: 50% 100%; }
+/* Number badges hug their number inside grid captions. */
+.laura .l-job__num, .laura .l-price-card__num { justify-self: start; width: max-content; }
+
+/* =================================================================================================================
+   PASS 3 (11 Dec 2026): hero poster, step cards, turning practice cards, a calls deck, real ticket notches.
+   Colour: the page is a lighter paper and the grain is quieter, so colour stays clean; the hero is a riso-style
+   sun poster (blue Laura on yellow). Sun is now the second brand colour: hero, stickers, stubs, active states.
+   ================================================================================================================= */
+.laura { --c-paper: #f8f4ec; --c-card: #fffdf8; }
+.laura::after { opacity: 0.38; }
+
+/* --------------------------------------------------------------------------------------------- hero: a poster */
+.laura .l-hero {
+  margin: var(--s-2) var(--s-2) 0;
+  background: var(--c-sun);
+  border: var(--stroke) solid var(--c-ink);
+  border-radius: var(--r-sheet);
+  overflow: clip;
+}
+@media (min-width: 900px) { .laura .l-hero { margin: var(--s-3) var(--s-3) 0; } }
+.laura .l-hero__title { color: var(--c-ink); }
+.laura .l-hero__title .u-sticker { background: var(--c-blue); color: var(--c-card); box-shadow: 0.06em 0.06em 0 var(--c-ink); }
+.laura .l-hero__pill--1 { background: var(--c-pink); }
+.laura .l-hero__pill--2 { background: var(--c-card); }
+.laura .l-hero__pill--3 { background: var(--c-sky); }
+/* Scribbles round the headline and Laura. Positions are percentages of the poster, so they hold at any width. */
+.laura .l-hero__doodle { position: absolute; z-index: 1; display: block; pointer-events: none; }
+.laura .l-hero__doodle .u-doodle { display: block; width: 100%; height: 100%; margin: 0; rotate: 0deg; }
+.laura .l-hero__doodle--burst { width: clamp(110px, 13vw, 210px); aspect-ratio: 1; left: calc(50% + 2vw); top: 50%; rotate: 12deg; }
+.laura .l-hero__doodle--rays { width: clamp(48px, 5vw, 84px); aspect-ratio: 1; left: 9%; top: 23%; rotate: -20deg; }
+.laura .l-hero__doodle--squiggle { width: clamp(70px, 8vw, 130px); aspect-ratio: 1; right: 9%; top: 52%; rotate: -8deg; }
+.laura .l-hero__doodle--spark { width: clamp(44px, 4.5vw, 72px); aspect-ratio: 1; left: 18%; top: 62%; }
+@media (max-width: 899px) {
+  .laura .l-hero__doodle--rays, .laura .l-hero__doodle--squiggle { display: none; }
+  .laura .l-hero__doodle--burst { left: 55%; top: 44%; }
+  .laura .l-hero__doodle--spark { left: 6%; top: 52%; }
+}
+/* The bands run across the poster's lower edge like tape, wider than the poster. */
+.laura .l-bands { z-index: 4; }
+
+/* --------------------------------------------------------------------------------------- how it works: steps */
+.laura .l-tour__count { display: none; }
+.laura .l-tour__caption {
+  border: var(--stroke) solid var(--c-ink) !important;
+  border-radius: var(--r-md);
+  background: var(--c-card);
+  padding: var(--s-4) var(--s-5);
+  opacity: 1;
+  transition: background-color var(--d-base) var(--ease-out), rotate var(--d-slow) var(--ease-out),
+    translate var(--d-slow) var(--ease-out), box-shadow var(--d-base) var(--ease-out);
+}
+.laura .l-tour__title {
+  font-family: var(--l-font-archivo), ui-sans-serif, system-ui, sans-serif;
+  font-weight: 800; font-variation-settings: "wdth" 62; text-transform: uppercase; letter-spacing: 0;
+  font-size: clamp(22px, 1.8vw, 28px); line-height: 0.98; align-items: center; gap: var(--s-3); color: var(--c-ink);
+}
+.laura .l-tour__title span {
+  flex: none; display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0;
+  border: var(--stroke) solid var(--c-ink); border-radius: 50%;
+  font: 600 13px/1 var(--l-text); letter-spacing: 0; color: var(--c-ink); background: var(--c-card);
+}
+.laura .l-tour__body { color: var(--l-ink-2); padding-left: calc(34px + var(--s-3)); }
+@media (min-width: 900px) {
+  .laura .l-tour__captions { gap: var(--s-3); }
+  .laura .l-tour__caption { opacity: 1; }
+  .laura .l-tour__caption .l-tour__title { color: rgba(15, 23, 42, 0.55); }
+  .laura [data-tour-active="0"] [data-caption="0"],
+  .laura [data-tour-active="1"] [data-caption="1"], .laura [data-tour-active="2"] [data-caption="2"],
+  .laura [data-tour-active="3"] [data-caption="3"] {
+    background: var(--c-sun); box-shadow: var(--sh-hard); rotate: -1deg; translate: -2px -2px; padding-bottom: var(--s-6);
+  }
+  .laura [data-tour-active="0"] [data-caption="0"] .l-tour__title, .laura [data-tour-active="1"] [data-caption="1"] .l-tour__title,
+  .laura [data-tour-active="2"] [data-caption="2"] .l-tour__title, .laura [data-tour-active="3"] [data-caption="3"] .l-tour__title { color: var(--c-ink); }
+  .laura [data-tour-active="0"] [data-caption="0"] .l-tour__title span, .laura [data-tour-active="1"] [data-caption="1"] .l-tour__title span,
+  .laura [data-tour-active="2"] [data-caption="2"] .l-tour__title span, .laura [data-tour-active="3"] [data-caption="3"] .l-tour__title span {
+    background: var(--c-ink); color: var(--c-sun);
+  }
+  /* The progress line runs along the bottom of the open card. */
+  .laura .l-tour__progress { top: auto; bottom: var(--s-3); left: var(--s-5); width: calc(100% - 2 * var(--s-5)); height: 4px; background: var(--c-ink); }
+}
+@media (prefers-reduced-motion: reduce) { .laura .l-tour__caption { transition: none; } }
+
+/* ------------------------------------------------------------------- built for your practice: cards that turn */
+.laura .l-aud-card, .laura .l-aud-card:hover {
+  border: 0; background: none; overflow: visible; box-shadow: none !important; perspective: 1400px; outline: none;
+}
+.laura .l-aud-card__inner { position: relative; height: 100%; transform-style: preserve-3d; transition: transform 0.8s var(--ease-out); }
+.laura .l-aud-card__face {
+  border: var(--stroke) solid var(--c-ink); border-radius: var(--r-lg); background: var(--c-card); overflow: hidden;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+}
+.laura .l-aud-card__front { height: 100%; display: flex; flex-direction: column; }
+.laura .l-aud-card__caption { position: relative; flex: 1; display: grid; align-content: start; gap: var(--s-2); }
+.laura .l-aud-card__hint {
+  justify-self: start; margin-top: var(--s-3); display: inline-flex; align-items: center; gap: var(--s-1);
+  font-size: var(--l-fs-micro); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--l-muted);
+}
+.laura .l-aud-card__hint svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.laura .l-aud-card__back {
+  position: absolute; inset: 0; transform: rotateY(180deg);
+  display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-6) var(--s-5) var(--s-5);
+  background: var(--c-sun);
+}
+.laura .l-aud-card__back .l-aud-card__num { position: static; align-self: flex-start; background: var(--c-card); }
+.laura .l-aud-card__back-kicker { margin: var(--s-2) 0 0; font-size: var(--l-fs-micro); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.laura .l-aud-card__back-title {
+  margin: 0; font: 800 clamp(34px, 3vw, 48px)/0.92 var(--l-font-archivo), sans-serif; font-variation-settings: "wdth" 62; text-transform: uppercase;
+}
+.laura .l-aud-card__kept-list { list-style: none; margin: var(--s-2) 0 0; padding: 0; display: grid; gap: var(--s-2); }
+.laura .l-aud-card__kept-list li {
+  display: flex; align-items: center; gap: var(--s-2); padding: var(--s-2) var(--s-3);
+  background: var(--c-card); border: 1.5px solid var(--c-ink); border-radius: var(--r-pill);
+  font-size: var(--l-fs-small); font-weight: 500;
+}
+.laura .l-aud-card__kept-list li:nth-child(odd) { rotate: -1deg; }
+.laura .l-aud-card__kept-list li:nth-child(even) { rotate: 0.8deg; margin-left: var(--s-3); }
+.laura .l-aud-card__kept-list span { color: var(--c-blue); font-weight: 700; }
+.laura .l-aud-card__back-foot { margin: auto 0 0; display: flex; align-items: center; gap: var(--s-3); font-size: var(--l-fs-small); line-height: 1.35; }
+.laura .l-aud-card__back-foot img { flex: none; width: 44px; height: 44px; border: var(--stroke) solid var(--c-ink); border-radius: 50%; background: var(--c-card); }
+@media (hover: hover) and (pointer: fine) {
+  .laura .l-aud-card:hover .l-aud-card__inner { transform: rotateY(180deg); }
+}
+.laura .l-aud-card.is-flipped .l-aud-card__inner, .laura .l-aud-card:focus-visible .l-aud-card__inner { transform: rotateY(180deg); }
+.laura .l-aud-card:focus-visible .l-aud-card__face { outline: 3px solid var(--c-blue); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .laura .l-aud-card__inner { transition: none; } }
+
+/* The row: a horizontal run, pinned on desktop; a swipe on phones. */
+.laura .l-audience__grid { display: flex; grid-template-columns: none; gap: var(--s-6); width: max-content; margin: 0; padding: var(--s-5) 0; list-style: none; }
+.laura .l-aud-card { flex: none; width: clamp(300px, 28vw, 400px); }
+.laura .l-audience__viewport { margin-inline: calc(-1 * var(--l-wrap)); padding-inline: var(--l-wrap); }
+@media (min-width: 900px) {
+  .laura .l-audience { padding-block: 0; }
+  .laura .l-audience__pin { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: var(--s-5); padding-block: var(--s-8); }
+  .laura .l-audience__viewport { overflow: visible; }
+}
+@media (max-width: 899px) {
+  .laura .l-audience__viewport { overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .laura .l-audience__viewport::-webkit-scrollbar { display: none; }
+  .laura .l-aud-card { width: 82vw; scroll-snap-align: center; }
+}
+
+/* ------------------------------------------------------------------------------------------- calls: the deck */
+/* Tickets: the paper is masked so the notches are real holes, and each notch carries its own arc of ink. The hard
+   shadow is a drop-shadow on the outer element, so it follows the notches too. */
+.laura .l-call {
+  --stub: 112px; --notch: 13px;
+  border: 0; background: none; padding: 0; border-radius: 0; overflow: visible; display: block; box-shadow: none !important;
+  transition: rotate var(--d-slow) var(--ease-out), translate var(--d-base) var(--ease-out), filter var(--d-base) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) { .laura .l-call:hover { filter: drop-shadow(6px 6px 0 var(--c-ink)); } }
+.laura .l-call__paper {
+  position: relative; height: 100%; display: flex; flex-direction: column; gap: var(--s-2);
+  padding: var(--s-5) var(--s-5) 0;
+  background: var(--c-card); border: var(--stroke) solid var(--c-ink); border-radius: var(--r-lg);
+  --y: calc(100% - var(--stub));
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at 0 var(--y), #0000 calc(var(--notch) - 0.5px), #000 var(--notch)) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% var(--y), #0000 calc(var(--notch) - 0.5px), #000 var(--notch)) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at 0 var(--y), #0000 calc(var(--notch) - 0.5px), #000 var(--notch)) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% var(--y), #0000 calc(var(--notch) - 0.5px), #000 var(--notch)) right / 51% 100% no-repeat;
+}
+.laura .l-call__paper::before, .laura .l-call__paper::after {
+  content: ""; position: absolute; z-index: 1; top: calc(100% - var(--stub) - var(--notch) - var(--stroke));
+  width: calc(2 * (var(--notch) + var(--stroke))); aspect-ratio: 1; border-radius: 50%;
+  border: var(--stroke) solid var(--c-ink); background: transparent;
+}
+.laura .l-call__paper::before { left: calc(-1 * (var(--notch) + var(--stroke))); }
+.laura .l-call__paper::after { right: calc(-1 * (var(--notch) + var(--stroke))); }
+.laura .l-call__deadline {
+  position: relative; box-sizing: border-box; height: var(--stub);
+  margin: auto calc(-1 * var(--s-5)) 0; padding: var(--s-4) var(--s-5);
+  display: flex; align-items: flex-end; gap: var(--s-2);
+  background: var(--c-sun); border-top: var(--stroke) dashed var(--c-ink);
+}
+.laura .l-call__meta { margin-top: var(--s-4); margin-bottom: var(--s-4); }
+.laura .l-call__org { margin-bottom: var(--s-2); }
+
+@media (min-width: 900px) {
+  .laura .l-calls__pin {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--s-6);
+    min-height: 100vh; padding: var(--s-8) max(var(--s-7), calc((100vw - var(--l-max)) / 2));
+  }
+  .laura .l-calls__head { grid-column: 1; align-self: start; padding: 0; }
+  .laura .l-calls__viewport { grid-column: 2; overflow: visible; }
+  .laura .l-calls__track { display: grid; width: auto; padding: 0; gap: 0; }
+  .laura .l-call { grid-area: 1 / 1; width: 360px; }
+  .laura .l-calls__laura { grid-column: 3; justify-self: end; align-self: end; position: static; height: auto; width: clamp(150px, 13vw, 210px); margin: 0; }
+  .laura .l-calls__laura img { position: static; width: 100%; height: auto; }
+}
+@media (max-width: 899px) {
+  .laura .l-calls__laura { position: static; height: auto; width: 120px; margin: 0 var(--l-gutter) 0 auto; }
+  .laura .l-calls__laura img { position: static; }
+  .laura .l-calls__track { padding-top: var(--s-5); }
+}
+
+/* ----------------------------------------------------------------------------------- quote → pricing pacing */
+/* Desktop: the quote holds while its words fill and the author can be read, then pricing slides over it.
+   The hold is this gap; the quote is pinned through it (motion.ts quote()). */
+@media (min-width: 900px) { .laura .l-pricing { margin-top: 80vh; } }
+/* The pricing sheet arrives tipped, like a sheet put down on the desk, and settles straight (no clip, so its
+   outline is whole all the way). */
+.laura [data-pricing] { rotate: calc(3deg * var(--rise, 0)); transform-origin: 30% 0; }
+
+/* =================================================================================================================
+   PASS 4 (11 Dec 2026): palette after stay22.com — warm beige paper, warm near-black ink, amber, deep violet for the
+   dark sheets, soft pink / lavender / peach tints. Laura's blue stays only where she is: the drawings, the hero
+   sticker and her tags, so it reads as her colour rather than the page's.
+   ================================================================================================================= */
+.laura {
+  --c-paper: #f2e4d8;      /* page */
+  --c-card: #fff5ec;       /* paper lying on the page */
+  --c-desk: #f8ede3;       /* desk mat under the grid */
+  --c-grid: rgba(42, 38, 38, 0.07);
+  --c-ink: #2a2626;        /* text, outlines, hard shadows */
+  --c-sun: #ffb200;        /* amber: hero, stickers, stubs, active states */
+  --c-sun-soft: #fff3d6;
+  --c-violet: #3b2a8a;     /* dark sheets: practice cards, footer */
+  --c-lilac: #786ddc;
+  --c-magenta: #de69a5;
+  --c-coral: #ec6e6e;
+  --c-pink: #ffe7f5;
+  --c-sky: #edebff;        /* lavender tint */
+  --c-peach: #ffdddd;
+  --c-stamp: #e0503f;      /* rubber stamps */
+
+  --l-ink: var(--c-ink);
+  --l-ink-2: #4a4242;
+  --l-muted: #928686;
+  --l-rule: #e3d3c5;
+  --l-cream: var(--c-paper);
+  --l-tint: var(--c-sun-soft);
+  color: var(--c-ink);
+}
+html body { background: #f2e4d8; }
+.laura ::selection { background: var(--c-violet); color: var(--c-card); }
+
+/* Dark sheets go violet. */
+.laura .l-audience { background: var(--c-violet); }
+.laura .l-footer {
+  background-color: var(--c-violet);
+  background-image: linear-gradient(rgba(255, 245, 236, 0.08) 1.5px, transparent 1.5px), linear-gradient(90deg, rgba(255, 245, 236, 0.08) 1.5px, transparent 1.5px);
+}
+.laura .l-nav--on-blue .l-cta { background: var(--c-card); color: var(--c-ink); }
+
+/* Bands under the hero: violet tape and paper tape. */
+.laura .l-band--solid { background: var(--c-violet); color: var(--c-card); }
+.laura .l-band--outline { background: var(--c-card); color: var(--c-ink); }
+
+/* Buttons: the main CTA is ink, its dot amber; hover fills amber. Blue is no longer a UI colour. */
+.laura .l-cta { background: var(--c-ink); color: var(--c-card); }
+.laura .l-cta--white { background: var(--c-card); color: var(--c-ink); }
+.laura .l-pill--solid { background: var(--c-violet); color: var(--c-card); border-color: var(--c-ink); }
+
+/* Pills and tints move to the new soft set. */
+.laura .l-hero__pill--1 { background: var(--c-pink); }
+.laura .l-hero__pill--2 { background: var(--c-card); }
+.laura .l-hero__pill--3 { background: var(--c-sky); }
+
+/* How it works: the stage and active step on the new paper. */
+.laura .l-tour__progress { background: var(--c-ink); }
+
+/* Features: frames in the new inks. */
+.laura .l-feature:nth-child(4n+1) { --ink: var(--c-lilac); --tint: var(--c-sky); }
+.laura .l-feature:nth-child(4n+2) { --ink: #d98f00; --tint: var(--c-sun-soft); }
+.laura .l-feature:nth-child(4n+3) { --ink: var(--c-coral); --tint: var(--c-peach); }
+.laura .l-feature:nth-child(4n+4) { --ink: var(--c-magenta); --tint: var(--c-pink); }
+
+/* Pricing: the featured plan's strip goes violet; its deck is pink and lavender. */
+.laura .l-price-card.is-featured .l-price-card__top { background: var(--c-violet); }
+.laura .l-price-stack::before { background: var(--c-pink); }
+.laura .l-price-stack::after { background: var(--c-sky); }
+
+/* FAQ: Laura's answers stay blue (her voice), questions are paper, the open one amber. */
+.laura .l-chat__bubble { background: var(--c-blue); color: var(--c-card); }
+
+/* Quote: words fill violet instead of blue (set in motion.ts too). */
+.laura .l-quote__text { color: var(--c-violet); }
+
+/* Cut-out edge matches the new paper. */
+
+/* =================================================================================================================
+   PASS 5 (11 Dec 2026): a calmer hero, centred job cards, How it works as a stack of colour cards (after stay22).
+   ================================================================================================================= */
+
+/* ---------------------------------------------------------------------------------------------- hero, calmer */
+/* The poster keeps its edge and scribbles but drops to a soft cream-yellow; amber stays in the details. */
+.laura .l-hero { background: var(--c-sun-soft); }
+
+/* ---------------------------------------------------------------------------------------- three jobs, centred */
+.laura .l-job__caption { justify-items: center; text-align: center; }
+.laura .l-job__num { justify-self: center; }
+.laura .l-job__body { max-width: 34ch; }
+.laura .l-job__art { justify-content: center; }
+
+/* ---------------------------------------------------------------------------------- how it works: card stack */
+.laura .l-tour {
+  background: var(--c-paper); background-image: none;
+  padding: var(--l-space-section) var(--l-wrap);
+}
+.laura .l-tour__head { margin: 0 0 var(--s-7); text-align: left; max-width: none; }
+.laura .l-tour__h2 { font-size: var(--l-fs-h2); }
+
+.l-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-6); }
+.l-step__card {
+  --fg: var(--c-ink); --frame: var(--c-card);
+  position: relative; overflow: hidden;
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: stretch; gap: var(--s-6);
+  min-height: min(72vh, 640px); padding: var(--s-7);
+  background: var(--bg); color: var(--fg);
+  border: var(--stroke) solid var(--c-ink); border-radius: var(--r-xl);
+  transform-origin: 50% 0;
+}
+.l-step--1 .l-step__card { --bg: var(--c-sun); }
+.l-step--2 .l-step__card { --bg: var(--c-violet); --fg: var(--c-card); }
+.l-step--3 .l-step__card { --bg: #f4a8cf; }
+.l-step--4 .l-step__card { --bg: var(--c-lilac); --fg: var(--c-card); }
+
+.l-step__text { display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-6); }
+.l-step__num {
+  align-self: flex-start; display: inline-grid; place-items: center; width: 44px; height: 44px;
+  border: var(--stroke) solid var(--c-ink); border-radius: 50%; background: var(--c-card); color: var(--c-ink);
+  font: 600 var(--l-fs-small)/1 var(--l-text); letter-spacing: 0.04em; rotate: -6deg;
+}
+.l-step__title {
+  margin: auto 0 0;
+  font: 800 clamp(40px, 4.4vw, 72px)/0.9 var(--l-font-archivo), ui-sans-serif, system-ui, sans-serif;
+  font-variation-settings: "wdth" 62; text-transform: uppercase; letter-spacing: 0;
+}
+.l-step__body { margin: 0; max-width: 36ch; font-size: var(--l-fs-lead); line-height: 1.4; opacity: 0.9; }
+
+/* The close-up sits in a leaf-shaped window, like stay22's swoosh: two big round corners, two small ones. */
+.l-step__art { display: flex; }
+.l-step__frame {
+  flex: 1; display: grid; place-items: center; container-type: inline-size;
+  padding: var(--s-6) var(--s-5);
+  background: var(--frame);
+  background-image: linear-gradient(var(--c-grid) 1px, transparent 1px), linear-gradient(90deg, var(--c-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  border: var(--stroke) solid var(--c-ink);
+  border-radius: 160px var(--r-lg) 160px var(--r-lg);
+}
+.l-step__frame .l-art { font-size: min(18px, 100cqw / 36); }
+
+/* Desktop: each card sticks under the nav and the next one slides over it (motion.ts steps() sinks the one behind). */
+@media (min-width: 900px) {
+  .l-step { position: sticky; top: calc(88px + var(--i) * 12px); }
+  .l-steps { gap: 24vh; padding-bottom: 8vh; }
+}
+@media (max-width: 899px) {
+  .l-step__card { grid-template-columns: 1fr; min-height: 0; padding: var(--s-5); gap: var(--s-5); border-radius: var(--r-lg); }
+  .l-step__title { font-size: clamp(32px, 9vw, 44px); margin-top: var(--s-4); }
+  .l-step__frame { border-radius: 96px var(--r-md) 96px var(--r-md); padding: var(--s-5) var(--s-3); }
+  .l-step__frame .l-art { font-size: min(16px, 100cqw / 34); }
+}
+/* laura.css has an older .l-steps (overflow hidden), which would stop the cards sticking. */
+.laura .l-steps { overflow: visible; max-width: none; }
+.laura .l-steps { padding: 0; }
+.laura .l-step { display: block; }
+
+/* =================================================================================================================
+   PASS 6 (11 Dec 2026): no ink outlines, no big section sheets. Checked against the references again: Purpose,
+   stay22, mindmarket and yashf draw no dark outlines at all; buttons are filled pills; depth comes from fills, big
+   radii and overlap, with soft shadows at most; sections sit on the page colour and colour lives in cards, plus one
+   strong block at the end (the footer). So:
+   - Outlines and hard shadows are gone (the tokens are zeroed, so anything still using them follows).
+   - Hover is a soft lift (up 6px, a blurred shadow); press is a small squeeze. No offset "push" moves.
+   - Only the footer keeps a full-bleed colour. Every other section is on the page paper.
+   ================================================================================================================= */
+.laura {
+  --stroke: 0px;
+  --sh-soft: 0 1px 2px rgba(42, 38, 38, 0.06), 0 14px 32px -20px rgba(42, 38, 38, 0.28);
+  --sh-lift: 0 2px 4px rgba(42, 38, 38, 0.06), 0 26px 48px -24px rgba(42, 38, 38, 0.34);
+  --sh-hard-sm: none;
+  --sh-hard: none;
+  --sh-hard-lg: var(--sh-lift);
+}
+
+/* ------------------------------------------------------------------------------------- buttons, pills, tags */
+.laura .l-cta, .laura .l-cta:hover, .laura .l-cta:active { border: 0; box-shadow: none; }
+@media (hover: hover) and (pointer: fine) { .laura .l-cta:hover { transform: none; } }
+.laura .l-cta:active { transform: scale(0.97); }
+.laura .l-cta__dot { border: 0; }
+.laura .l-pill, .laura .l-pill--sm { border: 0; box-shadow: none; }
+.laura .l-pill--ghost { background: var(--c-card); }
+@media (hover: hover) and (pointer: fine) { .laura .l-pill:is(a, summary):hover { transform: none; box-shadow: none; background: var(--c-sun-soft); } }
+.laura .l-pill:is(a, summary):active { transform: scale(0.97); }
+.laura .l-nav__mark { border: 0; }
+.laura .l-hero__pill, .laura .l-pricing__save { box-shadow: none; }
+.laura .u-sticker, .laura .l-hero__title .u-sticker { border: 0; box-shadow: none; padding: 0.02em 0.14em 0.04em; }
+.laura .l-job__num, .laura .l-aud-card__num, .laura .l-price-card__num, .laura .l-step__num, .laura .l-tour__title span { border: 0; }
+.u-doodle .is-fill { stroke: none; }
+
+/* ------------------------------------------------------------------------------------------------ cards */
+.laura .l-job, .laura .l-feature, .laura .l-price-card, .laura .l-aud-card__face, .laura .l-step__card, .laura .l-step__frame,
+.laura .l-tour__stage, .laura .l-pricing__accordion, .laura .l-chat__q, .laura .l-chat__bubble { border: 0; }
+.laura .l-job, .laura .l-price-card, .laura .l-aud-card__front { box-shadow: var(--sh-soft); }
+@media (hover: hover) and (pointer: fine) {
+  .laura .l-job:hover, .laura .l-feature:hover, .laura .l-price-wrap:hover .l-price-card, .laura .l-price-stack:hover .l-price-card {
+    translate: 0 -6px !important; box-shadow: var(--sh-lift);
+  }
+}
+.laura .l-price-card__top { border-bottom: 0; }
+.laura .l-price-stack::before, .laura .l-price-stack::after { border: 0; }
+.laura .l-price-card .l-studio__box { border: 0; background: var(--c-sun-soft); }
+.laura .l-aud-card__kept-list li { border: 0; }
+.laura .l-aud-card__back-foot img, .laura .l-chat__avatar img { border: 0; }
+.laura .l-chat__bubble { box-shadow: none; }
+
+/* Features: the coloured frames become soft fills of the same colour. */
+.laura .l-feature { background: var(--tint); }
+.laura .l-feature__icon { background: var(--c-card); }
+
+/* Tickets: no ink edge or arcs; the notches stay as real holes and the tear line is a soft dash. */
+.laura .l-call__paper { border: 0; box-shadow: none; }
+.laura .l-call__paper::before, .laura .l-call__paper::after { content: none; }
+.laura .l-call { filter: drop-shadow(0 14px 22px rgba(42, 38, 38, 0.16)); }
+@media (hover: hover) and (pointer: fine) { .laura .l-call:hover { filter: drop-shadow(0 24px 30px rgba(42, 38, 38, 0.24)); } }
+.laura .l-call__deadline { border-top: 2px dashed rgba(42, 38, 38, 0.28); }
+
+/* How it works: the leaf window is a soft paper panel. */
+.laura .l-step__frame { box-shadow: inset 0 0 0 1px rgba(42, 38, 38, 0.06); }
+
+/* ----------------------------------------------------------------------------- sections back on the page */
+.laura .l-hero { margin: 0; background: transparent; border: 0; border-radius: 0; }
+.laura .l-band { border-block: 0; }
+.laura .l-tour { border-top: 0; border-radius: 0; z-index: auto; }
+.laura .l-audience { margin-top: 0; background: transparent; color: var(--c-ink); border-radius: 0; z-index: auto; clip-path: none !important; }
+.laura .l-audience .l-h2 { color: var(--c-ink); }
+.laura .l-audience__also { color: var(--l-muted); }
+.laura .l-calls { margin: 0; border: 0; border-radius: 0; background: transparent; background-image: none; }
+.laura .l-pricing { margin: 0; background: transparent; border: 0; border-radius: 0; rotate: none; z-index: auto; }
+@media (min-width: 900px) { .laura .l-pricing { margin-top: 0; } }
+.laura [data-sink] { scale: none; rotate: none; }
+/* The white cut-out edge only where Laura overlaps type (hero); on plain paper it would read as a halo. */
+.laura .l-calls__laura img, .laura .l-manifesto__laura img, .laura .l-faq__laura img { filter: none; }
+
+/* ------------------------------------------------------------------------- three jobs, after Purpose's "We've been there"
+   A centred group of cards that overlap a little and lean outwards (−4° / +4°), the middle one lifted. Inside: the
+   drawing on top, then a narrow centred text block. Generous inner spacing, big radius, a barely-there shadow. */
+.laura .l-jobs__head { text-align: center; margin-bottom: var(--s-8); }
+.laura .l-jobs__grid {
+  display: flex; justify-content: center; align-items: flex-start; gap: 0;
+  grid-template-columns: none; padding-top: var(--s-5);
+}
+.laura .l-job {
+  --tilt: 0deg;
+  flex: none; width: clamp(300px, 29vw, 420px);
+  display: flex; flex-direction: column; align-items: center; gap: var(--s-7);
+  padding: var(--s-7) var(--s-6) var(--s-8);
+  border-radius: 40px;
+  background: var(--c-card);
+  box-shadow: 5px 2px 9px rgba(123, 94, 92, 0.06), 0 24px 48px -32px rgba(42, 38, 38, 0.22);
+  position: relative;
+}
+.laura .l-job + .l-job { margin-left: -48px; }
+.laura .l-job:nth-child(1) { --tilt: -4deg; z-index: 1; }
+.laura .l-job:nth-child(2) { --tilt: 1.5deg; z-index: 2; margin-top: calc(-1 * var(--s-6)); }
+.laura .l-job:nth-child(3) { --tilt: 4deg; z-index: 1; }
+@media (hover: hover) and (pointer: fine) { .laura .l-job:hover { z-index: 3; } }
+
+.laura .l-job__art {
+  order: -1; margin: 0; padding: 0; height: clamp(200px, 19vw, 280px); width: 100%;
+  display: flex; justify-content: center; align-items: flex-end; background: transparent;
+}
+.laura .l-job__caption { order: 0; padding: 0; gap: var(--s-3); justify-items: center; text-align: center; max-width: 30ch; }
+.laura .l-job__title { font-size: clamp(26px, 2.2vw, 32px); }
+.laura .l-job__body { max-width: none; }
+
+@media (max-width: 899px) {
+  .laura .l-jobs__grid { flex-direction: column; align-items: center; gap: var(--s-5); }
+  .laura .l-job { width: min(100%, 420px); padding: var(--s-6) var(--s-5) var(--s-7); gap: var(--s-5); border-radius: 32px; }
+  .laura .l-job + .l-job { margin-left: 0; }
+  .laura .l-job:nth-child(1) { --tilt: -2deg; }
+  .laura .l-job:nth-child(2) { --tilt: 1.5deg; margin-top: 0; }
+  .laura .l-job:nth-child(3) { --tilt: -1deg; }
+  .laura .l-job__art { height: 200px; }
+}
+.laura .l-jobs__head { display: flex; justify-content: center; }
+/* Overlap only touches the empty side margins (as on Purpose, where the text block is ~60% of the card). */
+.laura .l-job { width: clamp(320px, 30vw, 440px); padding-inline: clamp(48px, 4.6vw, 72px); }
+.laura .l-job__caption { max-width: none; }
+.laura .l-job + .l-job { margin-left: -28px; }
+@media (min-width: 900px) and (max-width: 1199px) {
+  .laura .l-jobs__grid { gap: var(--s-4); }
+  .laura .l-job { width: calc((100% - 2 * var(--s-4)) / 3); padding-inline: var(--s-6); }
+  .laura .l-job + .l-job { margin-left: 0; }
+  .laura .l-job:nth-child(1) { --tilt: -2deg; }
+  .laura .l-job:nth-child(3) { --tilt: 2deg; }
+}
+
+/* ------------------------------------------------------------------------------ calls: landscape tickets, one column
+   Replaces the deck. Tickets scroll past in a column; on wide screens the heading sticks on the left beside them.
+   The stub sits on the right behind a vertical dashed tear line; the notches are real holes at its top and bottom. */
+.laura .l-calls { position: relative; padding-block: var(--l-space-section); }
+.laura .l-calls__inner { padding-inline: var(--l-wrap); display: grid; gap: var(--s-7); }
+.laura .l-calls__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-6); width: 100%; max-width: 760px; justify-self: center; }
+@media (min-width: 1200px) {
+  .laura .l-calls__inner { grid-template-columns: minmax(300px, 1fr) minmax(0, 720px) minmax(120px, 0.55fr); align-items: start; gap: var(--s-7); }
+  .laura .l-calls__head { position: sticky; top: 120px; }
+  .laura .l-calls__list { grid-column: 2; }
+}
+
+/* The ticket */
+.laura .l-call {
+  --stub: 176px; --notch: 14px;
+  width: auto; height: auto; grid-area: auto; padding: 0; border: 0; background: none; display: block;
+}
+.laura .l-call__paper {
+  display: grid; grid-template-columns: minmax(0, 1fr) var(--stub); gap: 0; height: auto;
+  padding: 0; border-radius: var(--r-lg); background: var(--c-card);
+  --x: calc(100% - var(--stub));
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at var(--x) 0, #0000 calc(var(--notch) - 0.5px), #000 var(--notch)) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at var(--x) 100%, #0000 calc(var(--notch) - 0.5px), #000 var(--notch)) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at var(--x) 0, #0000 calc(var(--notch) - 0.5px), #000 var(--notch)) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at var(--x) 100%, #0000 calc(var(--notch) - 0.5px), #000 var(--notch)) bottom / 100% 51% no-repeat;
+}
+.laura .l-call__main { display: grid; gap: var(--s-2); padding: var(--s-6) var(--s-6) var(--s-5); align-content: start; }
+.laura .l-call__top { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); }
+.laura .l-call__title { margin: var(--s-3) 0 0; font-size: clamp(26px, 2.4vw, 34px); line-height: 1.05; letter-spacing: -0.03em; }
+.laura .l-call__org { margin: 0; color: var(--l-ink-2); }
+.laura .l-call__meta {
+  margin: var(--s-4) 0 0; padding-top: var(--s-4); border-top: 1px solid rgba(42, 38, 38, 0.1);
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4);
+}
+.laura .l-call__meta div { display: grid; grid-template-columns: none; gap: var(--s-1); }
+.laura .l-call__meta dt { color: var(--l-muted); }
+.laura .l-call__deadline {
+  position: relative; margin: 0; height: auto;
+  display: flex; flex-direction: column; justify-content: center; align-items: center; gap: var(--s-1);
+  padding: var(--s-5) var(--s-4);
+  background: var(--c-sun); border-top: 0; border-left: 2px dashed rgba(42, 38, 38, 0.28);
+  text-align: center;
+}
+.laura .l-call__days { font-size: clamp(64px, 6vw, 92px); line-height: 0.85; }
+.laura .l-call__left { padding: 0; }
+.laura .l-call__stamp { position: static; translate: none; margin-top: var(--s-3); font-size: 11px; }
+
+@media (max-width: 699px) {
+  .laura .l-call { --stub: 104px; }
+  .laura .l-call__main { padding: var(--s-5) var(--s-4) var(--s-4); }
+  .laura .l-call__meta { grid-template-columns: 1fr; gap: var(--s-2); }
+  .laura .l-call__meta div { grid-template-columns: 56px 1fr; }
+  .laura .l-call__days { font-size: 56px; }
+  .laura .l-call__stamp { font-size: 9px; padding: 2px 4px; }
+}
+
+/* Laura leans in from the bottom-right corner while the section is on screen (motion.ts calls()). She is sticky
+   to the bottom of the viewport inside a column as tall as the section, so she never leaves it. */
+.laura .l-calls__laura {
+  position: absolute; top: 0; bottom: 0; right: 0; left: auto; z-index: 2;
+  width: min(34vw, 460px); height: auto; margin: 0; pointer-events: none;
+}
+.laura .l-calls__laura img {
+  position: sticky; top: 22vh; display: block;
+  width: auto; height: 78vh; margin-left: auto; max-width: none;
+  transform-origin: 80% 100%; translate: 12% 0;
+}
+@media (max-width: 1199px) { .laura .l-calls__laura { display: none; } }
+/* Three jobs, tuned (11 Dec, 17:23): smaller cards, a gap instead of an overlap so each card reads on its own, a
+   lighter paper and a soft two-layer shadow (a close contact shadow + a wide ambient one) so the cards separate from
+   the page without any outline. */
+.laura .l-jobs__grid { gap: var(--s-5); }
+.laura .l-job + .l-job { margin-left: 0; }
+.laura .l-job {
+  width: clamp(290px, 25vw, 360px);
+  padding: var(--s-6) clamp(32px, 3vw, 48px) var(--s-7);
+  gap: var(--s-6);
+  border-radius: 32px;
+  background: #fffaf4;
+  box-shadow: 0 1px 2px rgba(42, 38, 38, 0.06), 0 4px 10px -2px rgba(42, 38, 38, 0.06), 0 22px 44px -18px rgba(95, 70, 50, 0.22);
+}
+.laura .l-job:nth-child(1) { --tilt: -3deg; }
+.laura .l-job:nth-child(2) { --tilt: 1deg; margin-top: calc(-1 * var(--s-5)); }
+.laura .l-job:nth-child(3) { --tilt: 3deg; }
+.laura .l-job__art { height: clamp(170px, 15vw, 230px); }
+.laura .l-job__title { font-size: clamp(24px, 1.9vw, 28px); }
+.laura .l-job__body { font-size: var(--l-fs-body); }
+@media (hover: hover) and (pointer: fine) {
+  .laura .l-job:hover { box-shadow: 0 2px 4px rgba(42, 38, 38, 0.07), 0 8px 16px -4px rgba(42, 38, 38, 0.08), 0 32px 56px -20px rgba(95, 70, 50, 0.28); }
+}
+@media (min-width: 900px) and (max-width: 1199px) {
+  .laura .l-job { width: calc((100% - 2 * var(--s-5)) / 3); padding-inline: var(--s-5); }
+  .laura .l-job:nth-child(1) { --tilt: -2deg; }
+  .laura .l-job:nth-child(3) { --tilt: 2deg; }
+}
+@media (max-width: 899px) { .laura .l-job { width: min(100%, 380px); } .laura .l-job:nth-child(2) { margin-top: 0; } }
+
+/* =================================================================================================================
+   PASS 8 (11 Dec 2026): cleaner colour, one-screen sections.
+   Colour: the stay22 neutrals stay (a cleaner, lighter beige, cream paper, warm ink) and amber stays the accent, but the
+   only strong colour is Laura's own blue, the colour of her drawings, instead of a violet next to it. Two soft tints
+   (blue, pink) for surfaces. The grain is halved so the paper stops looking grey. Muted text is darkened to read.
+   One screen: sections meant to be seen whole (pricing, the pinned practice run, three jobs) fit 1280×800 and
+   1366×768 laptops; tighter spacing kicks in on short screens.
+   ================================================================================================================= */
+.laura {
+  --c-paper: #f5eee5;
+  --c-card: #fffaf4;
+  --c-desk: #fbf6ef;
+  --c-ink: #26221f;
+  --c-sun: #ffb400;
+  --c-sun-soft: #fff0c7;
+  --c-blue: #143cfa;
+  --c-blue-soft: #e4eaff;
+  --c-pink-soft: #ffe2ec;
+  --c-violet: var(--c-blue);     /* old name, now Laura's blue */
+  --c-lilac: var(--c-blue);
+  --c-sky: var(--c-blue-soft);
+  --c-pink: var(--c-pink-soft);
+  --l-ink-2: #463f3a;
+  --l-muted: #6e645d;
+  --l-rule: #e8ddd1;
+}
+html body { background: #f5eee5; }
+.laura::after { opacity: 0.2; }
+.laura .l-quote__text { color: var(--c-blue); }
+.laura ::selection { background: var(--c-blue); color: var(--c-card); }
+
+/* How it works cards: amber, blue, soft pink, soft blue. Text is ink on light cards, cream on blue. */
+.l-step--3 .l-step__card { --bg: var(--c-pink-soft); --fg: var(--c-ink); }
+.l-step--4 .l-step__card { --bg: var(--c-blue-soft); --fg: var(--c-ink); }
+
+/* Features: soft fills, icons in one strong colour each. */
+.laura .l-feature:nth-child(4n+1) { --ink: var(--c-blue); --tint: var(--c-blue-soft); }
+.laura .l-feature:nth-child(4n+2) { --ink: #a86f00; --tint: var(--c-sun-soft); }
+.laura .l-feature:nth-child(4n+3) { --ink: #c2366c; --tint: var(--c-pink-soft); }
+.laura .l-feature:nth-child(4n+4) { --ink: var(--c-ink); --tint: var(--c-card); }
+
+/* Pricing: no deck behind the featured plan, no 01/02 tags; the free plan's strip is plain, the paid one blue. */
+.laura .l-price-stack::before, .laura .l-price-stack::after { content: none; }
+.laura .l-price-card__num { display: none; }
+.laura .l-price-card__top { background: transparent; padding: var(--s-4) var(--s-6) 0; }
+.laura .l-price-card.is-featured .l-price-card__top { background: var(--c-blue); padding-bottom: var(--s-4); }
+.laura .l-price-card.is-featured .l-price-card__top .l-pill { background: var(--c-card); color: var(--c-ink); }
+.laura .l-price-card__top .l-pill--ghost { background: var(--c-sun-soft); }
+.laura .l-price-card .l-studio__box { background: var(--c-sun-soft); color: var(--c-ink); }
+.laura .l-pricing__save { background: var(--c-pink-soft); }
+
+/* FAQ and hero details in the same family. */
+.laura .l-chat__bubble { background: var(--c-blue); }
+.laura .l-hero__pill--1 { background: var(--c-pink-soft); }
+.laura .l-hero__pill--3 { background: var(--c-blue-soft); }
+
+/* ---------------------------------------------------------------------------------------- one screen: pricing */
+.laura .l-pricing { padding-block: var(--s-8); }
+.laura .l-pricing__head { margin-bottom: var(--s-3); }
+.laura .l-pricing__controls { margin-bottom: var(--s-5); }
+.laura .l-price-card__body { padding: var(--s-4) var(--s-6) var(--s-5); }
+.laura .l-price-card__title { font-size: clamp(24px, 2vw, 30px); }
+.laura .l-price-card__blurb { font-size: var(--l-fs-body); margin-top: var(--s-2); }
+.laura .l-price-card__amount { font-size: clamp(56px, 4.6vw, 72px); }
+.laura .l-price-card__list { gap: var(--s-2); }
+.laura .l-price-card__list li { font-size: 15px; }
+@media (min-width: 1200px) { .laura .l-price-card__list { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s-5); } }
+.laura .l-pricing__accordion { margin-top: var(--s-4); }
+
+/* ------------------------------------------------------------- one screen: practice run and three jobs on short laptops */
+/* The practice run is pinned to the screen height, so the card art scales with the screen's height. */
+.laura .l-aud-card__art { height: clamp(170px, 30vh, 300px); }
+@media (min-width: 900px) {
+  .laura .l-audience__pin { padding-block: var(--s-7); gap: var(--s-4); }
+}
+.laura .l-job__art { height: clamp(150px, min(15vw, 22vh), 230px); }
+@media (max-height: 820px) and (min-width: 900px) {
+  .laura .l-jobs__head { margin-bottom: var(--s-6); }
+  .laura .l-job { padding-block: var(--s-5) var(--s-6); gap: var(--s-5); }
+  .laura .l-aud-card__caption { padding: var(--s-4) var(--s-5); }
+  .laura .l-price-card__body { padding-block: var(--s-3) var(--s-4); }
+  .laura .l-pricing { padding-block: var(--s-7); }
+  .laura .l-price-card__blurb { display: none; }
+}
+@media (min-width: 900px) {
+  .laura .l-audience .l-h2 br { display: none; }          /* one line beside the run: saves a whole line of height */
+  .laura .l-audience__pin { padding-block: var(--s-6); }
+  .laura .l-audience__grid { padding-block: var(--s-4); }
+  .laura .l-aud-card__art { height: clamp(150px, 26vh, 300px); padding-top: var(--s-6); }
+}
+/* Stamps: a deeper red on a paper patch, so they read on amber too (contrast was 2.2:1). */
+.laura .u-stamp { color: #b1261b; background: var(--c-card); }
+
+/* =================================================================================================================
+   PASS 9 (11 Dec 2026): playful type, free for commercial use (styles/fonts.css). Bricolage Grotesque for display,
+   at a narrower width (wdth 80) and weight 800, in caps like before; Figtree for text. Bricolage's caps are taller
+   than Archivo's at the same size, so display sizes step down a touch and get a hair of negative tracking.
+   ================================================================================================================= */
+.laura .l-h2, .laura .l-tour__h2, .laura .l-footer__title, .laura .l-hero__title, .laura .l-step__title,
+.laura .l-job__title, .laura .l-aud-card__title, .laura .l-aud-card__back-title, .laura .l-feature__title,
+.laura .l-price-card__title, .laura .l-tour__title, .laura .u-stamp {
+  font-family: var(--l-font-archivo);
+  font-weight: 800; font-variation-settings: "wdth" 80; letter-spacing: -0.02em;
+}
+.laura .l-h2, .laura .l-tour__h2, .laura .l-footer__title { font-size: calc(var(--l-fs-h2) * 0.92); line-height: 0.95; }
+.laura .l-hero__title { text-transform: uppercase; line-height: 0.92; }
+.laura .l-call__title, .laura .l-call__days, .laura .l-price-card__amount, .laura .l-step__num, .laura .l-nav__mark {
+  font-family: var(--l-font-archivo); font-weight: 700; font-variation-settings: "wdth" 90; letter-spacing: -0.02em;
+}
+.laura, .laura button, .laura input { font-family: var(--l-text); }
+.laura .l-cta, .laura .l-pill { font-weight: 600; letter-spacing: -0.005em; }
+
+/* =================================================================================================================
+   PASS 10: ONE KIND OF COLOUR, ALMOST NO SHADOWS
+   Colour comes in one register only: full-strength accents (Laura blue, amber, rose) next to ink. Pale tints are
+   no longer used as colours: every former pastel token now points at a warm neutral from the paper family, so
+   they read as surface, not as a washed-out version of an accent. Accents are placed deliberately below.
+   Shadows: only the three job cards keep one (their overlap is the composition). Everything else lies flat.
+   ================================================================================================================= */
+:root, .laura {
+  --c-rose: #ff5c9e;           /* third accent, same strength as blue and amber; ink text on it */
+  --c-tint: #ede4d8;           /* neutral surface, a shade under the paper */
+  --l-sky: var(--c-tint);
+  --l-pink: var(--c-tint);
+  --l-tint: var(--c-tint);
+  --c-sky: var(--c-tint);
+  --c-pink: var(--c-tint);
+  --c-blue-soft: var(--c-tint);
+  --c-pink-soft: var(--c-tint);
+  --c-sun-soft: var(--c-tint);
+  --c-peach: var(--c-tint);
+  --c-magenta: var(--c-rose);
+  --c-coral: var(--c-rose);
+  --l-rule: #e6dbce;
+}
+
+/* Pills: a coloured pill is a full accent. */
+.laura .l-pill--pink { background: var(--c-rose); border-color: var(--c-rose); color: var(--c-ink); }
+.laura .l-pill--sky { background: var(--c-blue); border-color: var(--c-blue); color: #fff; }
+.laura .l-price-card.is-featured .l-pill { background: var(--c-card); border-color: var(--c-card); color: var(--c-ink); }
+.laura .l-hero__pill--1 { background: var(--c-rose); color: var(--c-ink); }
+.laura .l-hero__pill--2 { background: var(--c-card); color: var(--c-ink); }
+.laura .l-hero__pill--3 { background: var(--c-sun); color: var(--c-ink); }
+
+/* How it works: amber, blue, rose, ink. */
+.l-step--1 .l-step__card { --bg: var(--c-sun); --fg: var(--c-ink); }
+.l-step--2 .l-step__card { --bg: var(--c-blue); --fg: var(--c-card); }
+.l-step--3 .l-step__card { --bg: var(--c-rose); --fg: var(--c-ink); }
+.l-step--4 .l-step__card { --bg: var(--c-ink); --fg: var(--c-card); }
+
+/* Features: plain cards, each with one solid accent disc. */
+.laura .l-feature { background: var(--c-card); }
+.laura .l-feature:nth-child(4n+1) { --ink: var(--c-blue); --on: #fff; }
+.laura .l-feature:nth-child(4n+2) { --ink: var(--c-sun); --on: var(--c-ink); }
+.laura .l-feature:nth-child(4n+3) { --ink: var(--c-rose); --on: var(--c-ink); }
+.laura .l-feature:nth-child(4n+4) { --ink: var(--c-ink); --on: var(--c-card); }
+.laura .l-feature__icon { background: var(--ink); color: var(--on); }
+@media (hover: hover) and (pointer: fine) { .laura .l-feature:hover .l-feature__icon { color: var(--on); } }
+
+/* Pricing marks. */
+.laura .l-price-card__top .l-pill--ghost { background: var(--c-sun); color: var(--c-ink); }
+.laura .l-price-card .l-studio__box { background: var(--c-sun); color: var(--c-ink); }
+.laura .l-price-card.is-featured .l-studio__box { background: var(--c-blue); color: #fff; }
+.laura .l-pricing__save { background: var(--c-rose); color: var(--c-ink); }
+
+/* Second marquee band: amber, so the two bands are blue + amber. */
+.laura .l-band--outline { background: var(--c-sun); color: var(--c-ink); }
+
+/* The little app screens inside the step cards: warm neutrals for the UI chrome, accents for the marks. */
+.laura .l-art__tag { background: var(--c-tint); color: var(--l-ink-2); }
+.laura .l-art__line, .laura .l-art__bar { background: var(--c-tint); }
+.laura .l-art__line i, .laura .l-art__bar i { background: #d3c5b5; }
+.laura .l-art__ring circle { stroke: var(--c-tint); }
+.laura .l-art__held, .laura .l-aud-card__art, .laura .l-job__art { background: var(--c-card); }
+.laura .l-art__check { background: var(--c-blue); color: #fff; }
+.laura .l-art__chips em { background: var(--c-tint); color: var(--c-ink); }
+.laura :is(.l-art__day, .l-art__date).is-pink { background: var(--c-rose); color: var(--c-ink); }
+.laura :is(.l-art__day, .l-art__date).is-sky { background: var(--c-blue); color: #fff; }
+.laura .l-art__bell { background: var(--c-rose); stroke: var(--c-ink); }
+.laura .l-art__avatar { background: var(--c-sun); }
+.laura .l-pricing__ledger-row .is-highlight { background: var(--c-sun); color: var(--c-ink); }
+.laura .l-pricing__bench-list li.is-laura { background: var(--c-blue); color: #fff; }
+
+/* Shadows: off everywhere except the job cards. */
+.laura :is(.l-menu__card, .l-art__card, .l-art__msg, .l-art__avatar, .l-aud-card__face, .l-price-card, .l-step__frame,
+  .l-step__card, .l-feature, .l-pill, .l-hero__pill, .l-chat__bubble, .l-chat__q, .l-call, .l-call__paper),
+.laura :is(.l-aud-card, .l-price-card, .l-feature, .l-call, .l-pill, .l-cta):hover { box-shadow: none !important; }
+.laura .l-call, .laura .l-call__paper { filter: none !important; }
+.laura .l-art__card, .laura .l-art__msg { border: 1px solid var(--l-rule); }
+.laura .l-art__sources li { box-shadow: none; }
+
+/* Pass 10, hovers: everything you can point at answers with a spring (overshoots ~20%, settles), presses squash. */
+:root, .laura {
+  --spring: linear(0, 0.08 3.2%, 0.32 7.6%, 0.86 14.8%, 1.08 18.9%, 1.18 23%, 1.2 26%, 1.17 29.5%, 1.04 37.4%, 0.97 43.6%, 0.95 48.6%, 0.97 55%, 1.01 66%, 1.01 76%, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .laura :is(.l-cta, .l-pill, .l-nav__mark, .l-chat__q, .l-pricing__accordion, .l-footer__links a) {
+    transition: scale 0.75s var(--spring), rotate 0.75s var(--spring), translate 0.75s var(--spring), background-color 0.25s, color 0.25s;
+  }
+  .laura :is(.l-job, .l-feature, .l-price-card, .l-call, .l-aud-card) {
+    transition: translate 0.9s var(--spring), scale 0.9s var(--spring), box-shadow 0.4s;
+  }
+  .laura .l-cta:hover { scale: 1.06 !important; }
+  .laura .l-cta .l-cta__dot { transition: transform 0.8s var(--spring), background-color 0.3s, color 0.3s; }
+  .laura .l-cta:hover .l-cta__dot { transform: rotate(45deg) scale(1.18); }
+  .laura :is(a, summary).l-pill:hover, .laura .l-nav__mark:hover { scale: 1.1 !important; rotate: -4deg !important; }
+  .laura :is(a, summary).l-pill:nth-child(even):hover { rotate: 4deg !important; }
+  .laura .l-chat__q:hover { scale: 1.06 !important; rotate: -1.5deg !important; translate: 0 0 !important; }
+  .laura .l-pricing__accordion:hover { scale: 1.02 !important; }
+  .laura .l-footer__links a:hover { rotate: -3deg !important; scale: 1.06 !important; }
+  .laura .l-job:hover { translate: 0 -12px !important; scale: 1.03 !important; }
+  .laura .l-feature:hover, .laura .l-call:hover, .laura .l-price-wrap:hover .l-price-card { translate: 0 -10px !important; scale: 1.02 !important; }
+  .laura .l-feature .l-feature__icon { transition: scale 0.8s var(--spring), rotate 0.8s var(--spring), translate 0.8s var(--spring); }
+  .laura .l-feature:hover .l-feature__icon { scale: 1.15 !important; rotate: -12deg !important; translate: 0 0 !important; }
+  .laura .l-job .l-job__art img, .laura .l-aud-card .l-aud-card__art img { transition: scale 0.9s var(--spring), rotate 0.9s var(--spring); }
+  .laura .l-job:hover .l-job__art img, .laura .l-aud-card:hover .l-aud-card__art img { scale: 1.07 !important; rotate: -2deg !important; }
+}
+.laura :is(.l-cta, .l-pill, .l-chat__q, .l-pricing__accordion):active { scale: 0.93 !important; transition-duration: 0.12s; }
+
+/* Jelly: motion.ts sets --lean from the scroll speed. */
+.laura :is(.l-call, .l-feature, .l-job) { transform: skewY(var(--lean, 0deg)); }
+
+/* Scrollbar: the native bar is hidden and motion.ts draws one thin overlay bar instead (.l-scrollbar). It looks and
+   behaves the same with a trackpad or a mouse, and takes no strip off the page, so full-width bands reach the edge. */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+.l-scrollbar {
+  position: fixed; z-index: 100; top: 6px; right: 4px; bottom: 6px; width: 10px;
+  opacity: 0; transition: opacity 0.35s ease; touch-action: none;
+}
+.l-scrollbar.is-on, .l-scrollbar:hover, .l-scrollbar.is-drag { opacity: 1; }
+.l-scrollbar__thumb {
+  position: absolute; right: 2px; top: 0; width: 5px; min-height: 40px; border-radius: 999px;
+  background: rgba(38, 34, 31, 0.45); cursor: grab;
+  transition: width 0.25s ease, background-color 0.25s ease, right 0.25s ease;
+}
+.l-scrollbar:hover .l-scrollbar__thumb, .l-scrollbar.is-drag .l-scrollbar__thumb { width: 8px; right: 1px; background: var(--c-blue, #143cfa); }
+.l-scrollbar.is-drag .l-scrollbar__thumb { cursor: grabbing; }
+.l-scrollbar.is-dark .l-scrollbar__thumb { background: rgba(255, 250, 244, 0.6); }
+@media (hover: none) { .l-scrollbar { display: none; } }
+
+/* =================================================================================================================
+   PASS 11: HERO, TEXT LEFT, LAURA PEEKING IN FROM THE BOTTOM RIGHT
+   Big Laura stands in the bottom-right corner, cut off by the bottom of the screen, waving at the headline.
+   The copy sits on the left, centred on its own axis. Its lines grow wider from top to bottom, so the right edge of
+   the block runs parallel to her raised arm. Under it, the tags hang in a loose vertical list, each a little off
+   straight. Doodles are hand-drawn marker strokes only (Doodle.astro + #l-rough).
+   ================================================================================================================= */
+.u-doodle { filter: url(#l-rough); }
+.u-doodle .is-line { stroke-width: 7; }
+.u-doodle .is-line.is-thin { stroke-width: 5; }
+
+.laura .l-hero {
+  position: relative; overflow: hidden; display: flex; align-items: center;
+  min-height: 100svh; padding: 104px var(--l-gutter) 64px; margin: 0; background: transparent;
+}
+.laura .l-hero .l-hero__copy {
+  position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center;
+  width: min(54vw, 820px); margin: 0 0 0 1vw; text-align: center;
+}
+.laura .l-hero .l-hero__title { font-size: clamp(64px, 8vw, 150px); line-height: 0.88; margin: 0; color: var(--c-ink); }
+.laura .l-hero .l-hero__line { display: block; white-space: nowrap; }
+/* The block's right edge steps out line by line, along her arm. */
+.laura .l-hero .l-hero__line--1 { translate: -0.35em 0; }
+.laura .l-hero .l-hero__line--2 { translate: -0.12em 0; }
+.laura .l-hero .l-hero__line--3 { translate: 0.1em 0; }
+
+.laura .l-hero__tags {
+  list-style: none; margin: clamp(22px, 3.2vh, 36px) 0 0; padding: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.laura .l-hero__tag:nth-child(1) { translate: -18px 0; }
+.laura .l-hero__tag:nth-child(2) { translate: 22px 0; }
+.laura .l-hero__tag:nth-child(3) { translate: -6px 0; }
+.laura .l-hero__tagpill { font-size: clamp(14px, 1.05vw, 17px); padding: 0.5em 1.1em; }
+.laura .l-hero__tagpill--1 { rotate: -4deg !important; background: var(--c-rose); color: var(--c-ink); border-color: var(--c-rose); }
+.laura .l-hero__tagpill--2 { rotate: 2.5deg !important; background: var(--c-card); color: var(--c-ink); border-color: var(--c-card); }
+.laura .l-hero__tagpill--3 { rotate: -1.5deg !important; background: var(--c-sun); color: var(--c-ink); border-color: var(--c-sun); }
+.laura .l-hero__cta { margin-top: clamp(22px, 3.4vh, 40px); }
+
+.laura .l-hero__she {
+  position: absolute; z-index: 1; right: -3vw; top: 12svh;
+  height: 140svh; aspect-ratio: 545 / 968; pointer-events: none;
+}
+.laura .l-hero__she img { display: block; width: 100%; height: 100%; object-fit: contain; transform-origin: 50% 100%; }
+
+.laura .l-hero__doodle { position: absolute; z-index: 0; pointer-events: none; display: block; }
+.laura .l-hero__doodle .u-doodle { display: block; width: 100%; height: 100%; margin: 0; }
+/* Motion marks beside the waving hand. */
+.laura .l-hero__doodle--rays { width: 14%; aspect-ratio: 1; left: -9%; top: -1%; rotate: -12deg; }
+.laura .l-hero__doodle--spark { width: clamp(40px, 4vw, 64px); aspect-ratio: 1; left: -2%; top: -14%; }
+.laura .l-hero__doodle--squiggle { width: clamp(64px, 6vw, 100px); aspect-ratio: 1; right: 6%; bottom: -2%; rotate: -14deg; }
+
+/* Laptops with a short screen: a touch smaller so the list and the button stay on screen. */
+@media (min-width: 900px) and (max-height: 820px) {
+  .laura .l-hero .l-hero__title { font-size: clamp(60px, 7vw, 120px); }
+  .laura .l-hero__tags { gap: 8px; }
+}
+/* Tablets and phones: copy on top, Laura comes up from below it. */
+@media (max-width: 899px) {
+  .laura .l-hero { flex-direction: column; align-items: center; min-height: 0; padding: 96px var(--l-gutter) 0; }
+  .laura .l-hero .l-hero__copy { width: 100%; margin: 0; }
+  .laura .l-hero .l-hero__title { font-size: min(17vw, 120px); }
+  .laura .l-hero .l-hero__line--1, .laura .l-hero .l-hero__line--2, .laura .l-hero .l-hero__line--3 { translate: none; }
+  .laura .l-hero__she { position: relative; right: auto; top: auto; height: min(120vw, 640px); margin: 28px -18vw -32vw auto; }
+  .laura .l-hero__doodle--squiggle { display: none; }
+}
+@media (max-width: 899px) { .laura .l-hero .l-hero__title { order: 0; margin-top: 0; } }
+/* The two bands overlap the hero's last ~170px (they cross Laura), so the copy is centred in the space above them. */
+@media (min-width: 900px) {
+  .laura .l-hero { padding-bottom: 188px; }
+}
+@media (min-width: 900px) and (max-height: 820px) {
+  .laura .l-hero { padding-top: 88px; padding-bottom: 176px; }
+  .laura .l-hero__tags { margin-top: 18px; gap: 7px; }
+  .laura .l-hero__cta { margin-top: 18px; }
+}
+@media (min-width: 900px) and (max-width: 1199px) { .laura .l-hero__she { right: -14vw; } }
+@media (max-width: 899px) { .laura .l-hero__doodle--spark { display: none; } }
+
+/* =================================================================================================================
+   PASS 12: HERO, BIGGER HEADLINE OVER A SMALLER LAURA
+   Two lines, set big; the first line runs on over Laura's raised hand and shoulder, so the type sits in front of
+   the drawing (the reference's headline over its illustration). Laura is a vector now (wave.svg) and stands
+   lower and smaller, cut by the bottom of the hero. The bands no longer slide up into the hero.
+   ================================================================================================================= */
+.laura .l-bands { margin-top: 0; }
+.laura .l-band--solid { background: var(--c-ink); color: var(--c-card); }
+.laura .l-band--outline { background: var(--c-rose); color: var(--c-ink); }
+
+@media (min-width: 900px) {
+  .laura .l-hero { padding: 96px var(--l-gutter) 72px; }
+  .laura .l-hero .l-hero__copy { width: auto; max-width: none; margin: 0 0 0 1.5vw; }
+  .laura .l-hero .l-hero__title { font-size: clamp(76px, 9.4vw, 190px); line-height: 0.86; }
+  .laura .l-hero .l-hero__line--1 { translate: 0 0; }
+  .laura .l-hero .l-hero__line--2 { translate: -0.3em 0; }
+  .laura .l-hero__she { right: 3vw; top: 30svh; height: 98svh; }
+}
+@media (min-width: 900px) and (max-width: 1199px) { .laura .l-hero__she { right: -4vw; } }
+@media (min-width: 900px) and (max-height: 820px) {
+  .laura .l-hero { padding-top: 84px; padding-bottom: 56px; }
+  .laura .l-hero .l-hero__title { font-size: clamp(72px, 8.6vw, 160px); }
+}
+
+/* Tags: a loose list, gently off straight, never touching. */
+.laura .l-hero__tags { gap: 14px; }
+.laura .l-hero__tag:nth-child(1) { translate: -10px 0; }
+.laura .l-hero__tag:nth-child(2) { translate: 12px 0; }
+.laura .l-hero__tag:nth-child(3) { translate: -4px 0; }
+.laura .l-hero__tagpill--1 { rotate: -2deg !important; }
+.laura .l-hero__tagpill--2 { rotate: 1.5deg !important; }
+.laura .l-hero__tagpill--3 { rotate: -1deg !important; }
+@media (min-width: 900px) {
+  .laura .l-hero .l-hero__title { font-size: clamp(80px, 10.4vw, 200px); }
+  .laura .l-hero__she { right: 7vw; }
+}
+@media (min-width: 900px) and (max-height: 820px) { .laura .l-hero .l-hero__title { font-size: clamp(76px, 9.8vw, 180px); } }
+@media (min-width: 900px) and (max-width: 1199px) { .laura .l-hero__she { right: 0; } }
+/* Laura's raised hand sits just under the end of the first line, so "CALLS" covers her fingertips. */
+@media (min-width: 900px) {
+  .laura .l-hero__she { left: 61vw; right: auto; top: 10svh; height: 92svh; }
+}
+@media (min-width: 900px) and (max-height: 820px) { .laura .l-hero__she { left: 58vw; } }
+.laura .l-hero__doodle--rays { left: -16%; top: 14%; width: 16%; rotate: -20deg; }
+@media (max-width: 899px) { .laura .l-hero .l-hero__title { font-size: min(calc((100vw - 2 * var(--l-gutter)) / 8.2), 110px); } }
+
+/* =================================================================================================================
+   PASS 13 (11 Dec, evening review)
+   ================================================================================================================= */
+
+/* ---- General: cards lie straight. Static tilts made the page look crooked and hurt reading and alignment; the
+   playfulness now lives in the motion (cards land tipped and straighten, lean while scrolling) instead. */
+.laura :is(.l-job, .l-aud-card, .l-feature, .l-call, .l-price-card) { --tilt: 0deg !important; }
+
+/* ---- General: number tags in cards are set in the display face, a little larger. */
+.laura :is(.l-job__num, .l-aud-card__num, .l-step__num, .l-price-card__num) {
+  font-family: var(--l-font-archivo), sans-serif; font-weight: 800; font-variation-settings: "wdth" 85;
+  font-size: 17px; letter-spacing: 0.02em; line-height: 1;
+}
+.laura .l-job__num, .laura .l-aud-card__num { min-width: 40px; height: 40px; padding: 0 10px; display: inline-grid; place-items: center; }
+
+/* ---- General: a lifted card keeps its hover area under it, so the pointer at its bottom edge can't drop it and
+   pick it up again in a loop. */
+.laura :is(.l-job, .l-feature, .l-call, .l-price-card) { position: relative; }
+@media (hover: hover) and (pointer: fine) {
+  .laura :is(.l-job, .l-feature, .l-call, .l-price-card):hover::after {
+    content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 16px;
+  }
+}
+
+/* ---- Hero */
+@media (min-width: 900px) {
+  .laura .l-hero .l-hero__copy { margin-left: 4vw; }
+  .laura .l-hero__she { left: auto; right: 1vw; top: 24svh; height: 112svh; }
+}
+@media (min-width: 900px) and (max-height: 820px) { .laura .l-hero__she { left: auto; right: 0; } }
+@media (min-width: 900px) and (max-width: 1199px) { .laura .l-hero__she { right: -8vw; height: 100svh; top: 34svh; } }
+.laura .l-hero__tagpill--1 { rotate: -1deg !important; }
+.laura .l-hero__tagpill--2 { rotate: 0.75deg !important; }
+.laura .l-hero__tagpill--3 { rotate: -0.5deg !important; }
+.laura .l-hero__tag:nth-child(1) { translate: -6px 0; }
+.laura .l-hero__tag:nth-child(2) { translate: 8px 0; }
+.laura .l-hero__tag:nth-child(3) { translate: -2px 0; }
+/* Decor goes where the hero is empty: above the headline on the left, and low in the gap between the tags and her. */
+.laura .l-hero__doodle--spark { left: 2%; top: -24%; }
+.laura .l-hero__doodle--squiggle { right: -22%; bottom: 4%; }
+
+/* ---- Three jobs */
+.laura .l-jobs__head { margin-bottom: calc(var(--s-8) + var(--s-5)); }
+@media (hover: hover) and (pointer: fine) {
+  .laura .l-job:hover .l-job__art img { scale: 1 !important; rotate: 0deg !important; }
+}
+/* The rays come off the headline: mirrored so they open up and away from the last word. */
+.laura .l-h2 .u-doodle--rays, .laura h2 .u-doodle--rays { scale: -1 1; rotate: 0deg; translate: 0.02em -0.38em; }
+
+/* ---- How Laura does it */
+.laura .l-step__title { margin-bottom: 0; }
+.laura .l-step__body { margin-top: var(--s-3); }
+.laura .l-step__text, .laura .l-step__copy { gap: var(--s-3); }
+.laura .l-step:nth-child(even) .l-step__frame { border-radius: var(--r-lg) 160px var(--r-lg) 160px; }
+@media (max-width: 899px) { .laura .l-step:nth-child(even) .l-step__frame { border-radius: var(--r-md) 96px var(--r-md) 96px; } }
+
+/* ---- Built for your practice */
+.laura .l-audience__head { position: relative; padding-inline: var(--l-wrap); }
+.laura .l-audience__hint {
+  position: absolute; right: var(--l-wrap); bottom: 6px; margin: 0;
+  display: flex; align-items: flex-end; gap: 6px;
+  font-size: var(--l-fs-small); color: var(--l-muted); opacity: 0.8;
+}
+.laura .l-audience__hint .u-doodle { width: 46px; height: 46px; margin: 0 0 -26px; rotate: 0deg; color: var(--l-muted); }
+.laura .l-audience__hint .u-doodle .is-line { stroke-width: 5; }
+.laura .l-audience__hint .is-tap { display: none; }
+@media (hover: none), (pointer: coarse) {
+  .laura .l-audience__hint .is-hover { display: none; }
+  .laura .l-audience__hint .is-tap { display: inline; }
+}
+/* The run starts on the heading's left edge and ends with clear room after the last card. */
+.laura .l-audience__viewport { margin-inline: 0; padding-inline: 0; }
+.laura .l-audience__grid { padding-left: var(--l-wrap); padding-right: max(var(--l-wrap), 16vw); }
+/* Cards keep their own padding however short the screen: height follows the content, not the viewport. */
+.laura .l-aud-card { height: auto; }
+.laura .l-aud-card__inner { height: auto; display: grid; }
+.laura .l-aud-card__front { height: auto; }
+.laura .l-aud-card__face { grid-area: 1 / 1; }
+.laura .l-aud-card__back { position: relative; inset: auto; }
+.laura .l-aud-card__caption { padding: var(--s-5) var(--s-5) var(--s-6); }
+/* The card itself never moves on hover: the turn is the whole response (a lift made the edge flicker). */
+.laura .l-aud-card:hover, .laura .l-aud-card:nth-child(odd):hover, .laura .l-aud-card:nth-child(even):hover { translate: none !important; scale: none !important; }
+@media (max-width: 899px) {
+  .laura .l-audience__hint { position: static; margin-top: var(--s-4); justify-content: flex-start; }
+  .laura .l-audience__grid { padding-right: var(--l-wrap); }
+}
+
+/* ---- On her desk this week: one screen, the tickets scroll in the middle column */
+@media (min-width: 1200px) {
+  .laura .l-calls { padding-block: 0; }
+  .laura .l-calls__inner {
+    position: relative; height: 100vh; overflow: hidden;
+    grid-template-columns: minmax(260px, 1fr) minmax(0, 660px) minmax(280px, 1fr); align-items: center;
+  }
+  .laura .l-calls__head { position: static; grid-column: 1; align-self: center; }
+  .laura .l-calls__window {
+    grid-column: 2; height: 100vh; overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 16%, #000 84%, transparent 100%);
+  }
+  .laura .l-calls__list { grid-column: auto; max-width: none; padding-block: 24vh; }
+  .laura .l-calls__laura {
+    grid-column: 3; position: absolute; top: auto; right: 0; bottom: 0; left: auto;
+    width: auto; height: auto; display: flex; justify-content: flex-end; align-items: flex-end;
+  }
+  .laura .l-calls__laura img { position: static; height: min(74vh, 640px); width: auto; translate: 8% 18%; }
+}
+@media (min-width: 1200px) and (max-width: 1439px) {
+  .laura .l-calls__inner { grid-template-columns: minmax(220px, 1fr) minmax(0, 580px) minmax(240px, 0.9fr); }
+  .laura .l-calls__laura img { height: min(66vh, 560px); }
+}
+
+/* ---- Testimonial: a hand-drawn quote mark instead of a set glyph */
+.laura .l-quote__block::before { content: none; }
+.laura .l-quote__mark { display: block; width: clamp(64px, 6vw, 96px); margin: 0 auto var(--s-4); rotate: -6deg; }
+.laura .l-quote__mark .u-doodle { display: block; width: 100%; height: auto; aspect-ratio: 1; margin: 0; rotate: 0deg; }
+/* Reduced motion: no pin, so the tickets column is a plain list again. */
+@media (min-width: 1200px) {
+  .laura.is-reduced .l-calls { padding-block: var(--l-space-section); }
+  .laura.is-reduced .l-calls__inner { height: auto; overflow: visible; align-items: start; }
+  .laura.is-reduced .l-calls__head { position: sticky; top: 120px; align-self: start; }
+  .laura.is-reduced .l-calls__window { height: auto; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+  .laura.is-reduced .l-calls__list { padding-block: 0; }
+}
+@media (min-width: 900px) { .laura .l-hero__she { right: -3vw; top: 30svh; height: 105svh; } }
+@media (min-width: 900px) and (max-height: 820px) { .laura .l-hero__she { right: -4vw; } }
+@media (min-width: 900px) and (max-width: 1199px) { .laura .l-hero__she { right: -12vw; height: 96svh; top: 38svh; } }
+.laura .l-hero__doodle--squiggle { right: auto; left: 6%; bottom: -14%; rotate: 8deg; }
+/* Every step card is exactly as wide as the column. */
+.laura .l-step__card { width: 100%; box-sizing: border-box; }
+.laura .l-step__text { justify-content: flex-start; gap: 0; }
+.laura .l-step__text .l-step__title { margin-top: auto; }
+.laura .l-step__text .l-step__body { margin-top: var(--s-2); }
+/* Rays: in a heading they spring from the top-right corner of the last word; in the hero they come off her hand,
+   which is on their right, so they are mirrored there. */
+.laura .l-h2 .u-doodle--rays, .laura h2 .u-doodle--rays { scale: 1 1; rotate: 0deg; width: 0.8em; height: 0.8em; margin-left: 0.02em; translate: 0 -0.5em; }
+.laura .l-hero__doodle--rays .u-doodle { scale: -1 1; }
+/* All practice cards as tall as the tallest one in the row. */
+.laura .l-audience__grid { align-items: stretch; }
+.laura .l-aud-card__inner { height: 100%; }
+.u-doodle .is-dot { fill: currentColor; stroke: none; }
+.laura .l-quote__mark { width: clamp(84px, 8vw, 128px); }
+/* The quote keeps clear of Laura on the right (and the same room on the left, so it stays centred). */
+@media (min-width: 1200px) { .laura .l-quote__figure { padding-inline: clamp(150px, 15vw, 240px); } }
+/* Back of the practice cards: no outlines (house rule since pass 6), straighter list. */
+.laura .l-aud-card__kept-list li { border: 0; }
+.laura .l-aud-card__kept-list li:nth-child(odd) { rotate: -0.5deg; }
+.laura .l-aud-card__kept-list li:nth-child(even) { rotate: 0.4deg; }
+.laura .l-aud-card__back-foot img { border: 0; }
+
+/* =================================================================================================================
+   PASS 14
+   ================================================================================================================= */
+/* Hero: her placement in variables, so the sun disc behind her head can be placed from the same numbers. The disc is
+   its own element on the page: it stays put while she rises in and drifts with the scroll. */
+.laura .l-hero { --she-r: -3vw; --she-top: 30svh; --she-h: 105svh; }
+@media (min-width: 900px) and (max-height: 820px) { .laura .l-hero { --she-r: -4vw; } }
+@media (min-width: 900px) and (max-width: 1199px) { .laura .l-hero { --she-r: -12vw; --she-h: 96svh; --she-top: 38svh; } }
+@media (min-width: 900px) {
+  .laura .l-hero__she { left: auto; right: var(--she-r); top: var(--she-top); height: var(--she-h); }
+  .laura .l-hero__sun {
+    position: absolute; z-index: 0; display: block; border-radius: 50%; background: var(--c-sun);
+    width: calc(var(--she-h) * 0.2); aspect-ratio: 1;
+    left: calc(100% - var(--she-r) - var(--she-h) * 0.563 * 0.58 - var(--she-h) * 0.06 - var(--she-h) * 0.1);
+    top: calc(var(--she-top) + var(--she-h) * 0.055 - var(--she-h) * 0.1);
+  }
+}
+@media (max-width: 899px) { .laura .l-hero__sun { display: none; } }
+/* Three times the room between the headline and the tags. */
+.laura .l-hero__tags { margin-top: clamp(64px, 9vh, 104px); }
+@media (min-width: 900px) and (max-height: 820px) { .laura .l-hero__tags { margin-top: clamp(54px, 7.5vh, 64px); } }
+
+/* ---- Pricing cards, tidied: one type scale, one rhythm. Eyebrow → title → one-line blurb → rule → big price with
+   its unit beside it → note → two neat columns of points → a full-width button at the bottom. The paid plan is the
+   blue card (no band, no stamp); the free plan is the paper card. */
+.laura .l-pricing .l-price-card {
+  display: flex; flex-direction: column; height: 100%; padding: 36px 36px 32px; border: 0; border-radius: 32px;
+  background: var(--c-card); color: var(--c-ink); overflow: visible;
+}
+.laura .l-pricing .l-price-card.is-featured { background: var(--c-blue); color: var(--c-card); }
+.laura .l-pricing .l-price-card__top { display: flex; padding: 0; margin: 0 0 20px; background: none; border: 0; }
+.laura .l-pricing .l-price-card__top .l-pill {
+  rotate: none !important; margin: 0; padding: 6px 12px; border: 0; border-radius: 999px;
+  font-size: 13px; font-weight: 600; line-height: 1.2; letter-spacing: 0; background: var(--c-tint); color: var(--c-ink);
+}
+.laura .l-pricing .is-featured .l-price-card__top .l-pill { background: rgba(255, 250, 244, 0.16); color: var(--c-card); }
+.laura .l-pricing .l-price-card__body { display: flex; flex-direction: column; flex: 1; padding: 0; gap: 0; }
+.laura .l-pricing .l-price-card__title {
+  margin: 0; font: 800 clamp(28px, 2.4vw, 36px)/0.95 var(--l-font-archivo), sans-serif; font-variation-settings: "wdth" 80;
+  text-transform: uppercase; letter-spacing: 0;
+}
+.laura .l-pricing .l-price-card__blurb { margin: 12px 0 0; max-width: 46ch; font-size: 16px; line-height: 1.45; color: var(--l-ink-2); }
+.laura .l-pricing .is-featured .l-price-card__blurb { color: rgba(255, 250, 244, 0.82); }
+.laura .l-pricing .l-price-card__price-block { margin: 28px 0 0; padding: 24px 0 0; border-top: 1px solid var(--l-rule); }
+.laura .l-pricing .is-featured .l-price-card__price-block { border-top-color: rgba(255, 250, 244, 0.24); }
+.laura .l-pricing .l-price-card__price-row {
+  display: flex; align-items: flex-end; gap: 10px; margin: 0; padding: 0; background: none; rotate: none; filter: none; mask: none; -webkit-mask: none;
+}
+.laura .l-pricing .l-price-card__currency { align-self: flex-start; margin-top: 6px; font: 800 36px/1 var(--l-font-archivo), sans-serif; font-variation-settings: "wdth" 80; }
+.laura .l-pricing .l-price-card__amount { font: 800 88px/0.8 var(--l-font-archivo), sans-serif; font-variation-settings: "wdth" 80; letter-spacing: -0.01em; }
+.laura .l-pricing .l-price-card__per {
+  padding-bottom: 4px; font-size: 13px; font-weight: 600; line-height: 1.2; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; opacity: 0.7;
+}
+.laura .l-pricing .l-price-card__period { margin: 14px 0 0; font-size: 14px; line-height: 1.4; color: var(--l-muted); }
+.laura .l-pricing .is-featured .l-price-card__period { color: rgba(255, 250, 244, 0.78); }
+.laura .l-pricing .l-price-card__list {
+  list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px;
+}
+.laura .l-pricing .l-price-card__list li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; align-items: start; font-size: 15px; line-height: 1.4; }
+.laura .l-pricing .l-price-card .l-studio__box {
+  display: grid; place-items: center; width: 20px; height: 20px; margin: 1px 0 0; border: 0; border-radius: 6px;
+  background: var(--c-ink); color: var(--c-card); font-size: 12px; font-weight: 700; line-height: 1;
+}
+.laura .l-pricing .is-featured .l-studio__box { background: var(--c-sun); color: var(--c-ink); }
+.laura .l-pricing .l-price-card__foot { margin: auto 0 0; padding: 32px 0 0; border: 0; }
+.laura .l-pricing .l-price-card .l-cta { width: 100%; height: 52px; justify-content: space-between; padding: 0 6px 0 22px; border: 0; background: var(--c-ink); color: var(--c-card); }
+.laura .l-pricing .l-price-card .l-cta__dot { width: 40px; height: 40px; background: var(--c-sun); color: var(--c-ink); }
+.laura .l-pricing .l-price-card.is-featured .l-cta { background: var(--c-sun); color: var(--c-ink); }
+.laura .l-pricing .l-price-card.is-featured .l-cta__dot { background: var(--c-ink); color: var(--c-card); }
+.laura .l-pricing .l-price-card .l-cta__fill { display: none; }
+.laura .l-pricing .l-price-card .l-cta:hover { color: inherit; }
+@media (max-width: 699px) {
+  .laura .l-pricing .l-price-card { padding: 28px 24px 24px; border-radius: 28px; }
+  .laura .l-pricing .l-price-card__list { grid-template-columns: 1fr; }
+  .laura .l-pricing .l-price-card__amount { font-size: 72px; }
+}
+.laura .l-pricing .l-price-stack::before, .laura .l-pricing .l-price-stack::after { content: none; }
+.laura .l-pricing .l-price-card .l-cta:hover { color: var(--c-card); }
+.laura .l-pricing .l-price-card.is-featured .l-cta:hover { color: var(--c-ink); }
+
+/* ---- Tickets, tidied. A clear hierarchy in three bands: a small-caps top line (type · place), the title with its
+   organiser, then three equal columns of facts, each a small-caps label over a value, all top-aligned. */
+.laura .l-call__main { display: flex; flex-direction: column; }
+.laura .l-call__top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 0 0 14px; }
+.laura .l-call__top .l-pill {
+  padding: 0; margin: 0; border: 0; background: none; rotate: none !important; min-height: 0; height: auto;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--c-blue);
+}
+.laura .l-call__loc { font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--l-muted); }
+.laura .l-call__title {
+  margin: 0; font: 800 clamp(26px, 2.1vw, 32px)/1 var(--l-font-archivo), sans-serif; font-variation-settings: "wdth" 85;
+  letter-spacing: 0; text-transform: none; color: var(--c-ink);
+}
+.laura .l-call__org { margin: 6px 0 0; font-size: 15px; line-height: 1.35; color: var(--l-muted); }
+.laura .l-call__meta {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start;
+  margin: 20px 0 0; padding: 16px 0 0; border-top: 1px solid var(--l-rule);
+}
+.laura .l-call__meta > div { display: grid; gap: 4px; align-content: start; margin: 0; }
+.laura .l-call__meta dt { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--l-muted); }
+.laura .l-call__meta dd { margin: 0; font-size: 14px; font-weight: 500; line-height: 1.35; color: var(--c-ink); }
+.laura .l-call__deadline { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; }
+.laura .l-call__days { font: 800 64px/0.85 var(--l-font-archivo), sans-serif; font-variation-settings: "wdth" 80; }
+.laura .l-call__left { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.laura .l-call__stamp { margin-top: 8px; }
+@media (max-width: 599px) { .laura .l-call__meta { grid-template-columns: 1fr; gap: 10px; } .laura .l-call__meta > div { grid-template-columns: 64px 1fr; gap: 10px; } }
+
+/* ---- Calls: room around the column so a lifted ticket is never clipped, and Laura is never cut off by the
+   section edge (her feet run on past it when the section scrolls away). */
+@media (min-width: 1200px) {
+  .laura .l-calls__inner { overflow: visible; }
+  .laura .l-calls__window { margin-inline: -28px; padding-inline: 28px; }
+  .laura .l-calls__laura { z-index: 1; }
+}
+@media (min-width: 1200px) { .laura .l-calls__laura img { translate: 8% 0; height: min(80vh, 700px); } }
+.laura .l-pricing .l-price-card__period { border: 0; padding: 0; text-decoration: none; }
+.laura .l-pricing .l-price-card__price-block::after, .laura .l-pricing .l-price-card__period::after { content: none; }
+.laura .l-pricing .l-price-card__price-block { border-bottom: 0; }
+/* Tickets below 900px: facts as label | value rows, one under another. */
+@media (max-width: 899px) {
+  .laura .l-call__meta { grid-template-columns: 1fr; gap: 8px; }
+  .laura .l-call__meta > div { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; align-items: baseline; }
+}
+@media (min-width: 900px) { .laura .l-call__meta > div { grid-template-columns: 1fr; } }
+
+/* =================================================================================================================
+   PASS 15
+   ================================================================================================================= */
+/* No more scroll lean: it skewed every card the same way at once and read as a fake 3D. */
+.laura :is(.l-call, .l-feature, .l-job) { transform: none; }
+
+/* Cards sit a little unevenly again, each its own way, like things put down by hand (small, mixed angles). Hovers
+   are unchanged. The three jobs fan out as in the reference: left leans left, right leans right, middle lifted. */
+.laura .l-job:nth-child(1) { --tilt: -3deg !important; }
+.laura .l-job:nth-child(2) { --tilt: 1deg !important; }
+.laura .l-job:nth-child(3) { --tilt: 3deg !important; }
+.laura .l-aud-card:nth-child(3n+1) { --tilt: -0.8deg !important; }
+.laura .l-aud-card:nth-child(3n+2) { --tilt: 0.6deg !important; }
+.laura .l-aud-card:nth-child(3n+3) { --tilt: -0.4deg !important; }
+.laura .l-feature:nth-child(4n+1) { --tilt: -1deg !important; }
+.laura .l-feature:nth-child(4n+2) { --tilt: 0.7deg !important; }
+.laura .l-feature:nth-child(4n+3) { --tilt: -0.5deg !important; }
+.laura .l-feature:nth-child(4n+4) { --tilt: 1deg !important; }
+.laura .l-call:nth-child(odd) { --tilt: -0.6deg !important; }
+.laura .l-call:nth-child(even) { --tilt: 0.5deg !important; }
+.laura .l-price-wrap .l-price-card { --tilt: -0.5deg !important; }
+.laura .l-price-stack .l-price-card { --tilt: 0.5deg !important; }
+@media (max-width: 899px) {
+  .laura .l-job:nth-child(1) { --tilt: -1.5deg !important; }
+  .laura .l-job:nth-child(3) { --tilt: 1.5deg !important; }
+}
+
+/* Practice cards: the whole drawing, standing on the line under it. */
+.laura .l-aud-card__art {
+  display: flex; align-items: flex-end; justify-content: center;
+  height: clamp(220px, 32vh, 320px); padding: var(--s-5) var(--s-5) 0; overflow: visible;
+}
+.laura .l-aud-card__art img { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
+
+/* Hint: two lines, the arrow on its left, starting at the text and curling down to the cards. */
+.laura .l-audience__hint { align-items: flex-start; gap: 4px; line-height: 1.3; }
+.laura .l-audience__hint .u-doodle { width: 56px; height: 56px; margin: 6px 0 -40px; order: 0; }
+.laura .l-audience__hint-text { order: 1; }
+/* Hero: no disc; the rays sit further out from her hand. */
+.laura .l-hero__sun { display: none; }
+.laura .l-hero__doodle--rays { left: -27%; top: 17%; }
+/* Heading doodles take no room in the line: the text is centred/aligned on itself, the mark just hangs after it. */
+.laura :is(h1, h2, .l-h2) .u-doodle { position: absolute; }
+/* How it works: the stacked cards stay one size, but each lands a touch off the one under it (a few px aside and a
+   fraction of a degree), like sheets dropped on a pile. */
+@media (min-width: 900px) {
+  .laura .l-step--1 .l-step__card { translate: 0 0; rotate: -0.4deg; }
+  .laura .l-step--2 .l-step__card { translate: 14px 0; rotate: 0.6deg; }
+  .laura .l-step--3 .l-step__card { translate: -12px 0; rotate: -0.7deg; }
+  .laura .l-step--4 .l-step__card { translate: 8px 0; rotate: 0.4deg; }
+}
+
+/* ---- Less admin, more studio: heading on the left (stays while the cards pass), cards two by two on the right.
+   Icons are hand-drawn (DrawnIcon.astro) on their accent discs. */
+.u-drawn { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; filter: url(#l-rough); }
+.laura .l-feature__icon.u-drawn { stroke-width: 3.2; }
+@media (min-width: 1000px) {
+  .laura .l-features {
+    display: grid; grid-template-columns: minmax(260px, 0.85fr) minmax(0, 1.5fr); gap: var(--s-8);
+    align-items: start;
+  }
+  .laura .l-features__side { position: sticky; top: 120px; }
+  .laura .l-features__side .l-features__head { margin: 0; }
+  .laura .l-features__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-5); margin: 0; }
+}
+@media (max-width: 999px) {
+  .laura .l-features__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 599px) {
+  .laura .l-features__grid { grid-template-columns: 1fr; }
+}
+.laura .l-feature__icon.u-drawn { padding: 9px; }
+
+/* ---- Pricing, take two: both plans are paper cards. The paid one is marked by its colour accents (blue eyebrow,
+   blue ticks, blue button) and by the $1 postage stamp, back under the title. */
+.laura .l-pricing .l-price-card.is-featured { background: var(--c-card); color: var(--c-ink); }
+.laura .l-pricing .is-featured .l-price-card__top .l-pill { background: var(--c-blue); color: #fff; }
+.laura .l-pricing .is-featured .l-price-card__blurb { color: var(--l-ink-2); }
+.laura .l-pricing .is-featured .l-price-card__price-block { border-top-color: var(--l-rule); }
+.laura .l-pricing .is-featured .l-price-card__period { color: var(--l-muted); }
+.laura .l-pricing .is-featured .l-studio__box { background: var(--c-blue); color: #fff; }
+.laura .l-pricing .l-price-card.is-featured .l-cta { background: var(--c-blue); color: #fff; }
+.laura .l-pricing .l-price-card.is-featured .l-cta__dot { background: var(--c-sun); color: var(--c-ink); }
+.laura .l-pricing .l-price-card.is-featured .l-cta:hover { color: #fff; }
+.laura .l-pricing .l-price-card__price-row.l-price-card__stamp {
+  --r: 6px;
+  display: inline-flex; align-items: flex-end; width: max-content; gap: 8px;
+  padding: 16px 22px 18px 18px; background: var(--c-sun); color: var(--c-ink);
+  rotate: -3deg; transform-origin: 0 100%;
+  -webkit-mask:
+    radial-gradient(var(--r), #0000 98%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)),
+    linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r));
+  mask:
+    radial-gradient(var(--r), #0000 98%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)),
+    linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r));
+}
+.laura .l-pricing .l-price-card__stamp .l-price-card__amount { font-size: 76px; }
+.laura .l-pricing .l-price-card__stamp .l-price-card__per { white-space: normal; max-width: 9ch; opacity: 0.85; }
+.laura .l-pricing .is-featured .l-price-card__period { margin-top: 18px; }
+.laura .l-pricing .l-price-card__top { justify-content: flex-start; align-items: center; }
+.laura .l-pricing .l-price-card__top .l-pill { display: inline-flex; flex: none; width: auto; max-width: max-content; border-radius: 999px !important; }
+.laura .l-pricing .l-price-card.is-featured .l-price-card__top { background: none !important; padding: 0 !important; margin: 0 0 20px !important; border: 0 !important; }
+.laura .l-pricing .l-price-card.is-featured .l-price-card__top .l-pill { background: var(--c-blue) !important; color: #fff !important; padding: 6px 12px; }
+
+/* =================================================================================================================
+   FOOTER v2: main row (headline + CTA on the left, link columns on the right, Laura at her desk between), then the
+   legal line, then the running ticker, then the LAURA wordmark at the very bottom, cut by the page's bottom edge.
+   ================================================================================================================= */
+.laura .l-footer--v2 { overflow: hidden; padding-bottom: 0; }
+.laura .l-footer--v2 .l-footer__main {
+  position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: var(--s-7); align-items: start; padding-bottom: clamp(180px, 20vw, 300px);
+}
+.laura .l-footer--v2 .l-footer__lead { display: grid; justify-items: start; gap: var(--s-4); }
+.laura .l-footer--v2 .l-footer__cta-line { max-width: 34ch; margin: var(--s-2) 0 0; text-align: left; font-size: 17px; line-height: 1.45; opacity: 0.88; }
+.laura .l-footer--v2 .l-footer__cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-5); padding-top: var(--s-3); }
+.laura .l-footer--v2 .l-footer__col-title {
+  margin: 0 0 var(--s-3); font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.6;
+}
+.laura .l-footer--v2 .l-footer__links { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 16px; font-weight: 500; }
+.laura .l-footer--v2 .l-footer__links a { display: inline-block; }
+.laura .l-footer--v2 .l-footer__laura {
+  position: absolute; left: auto; right: 6%; bottom: 0; width: clamp(160px, 16vw, 260px); margin: 0;
+}
+.laura .l-footer--v2 .l-footer__legal {
+  position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px;
+  margin: 0; padding: var(--s-4) 0; border-top: 1px solid rgba(255, 250, 244, 0.35);
+  font-size: 13px; font-weight: 500; opacity: 0.85;
+}
+.laura .l-footer--v2 .l-footer__ticker {
+  margin-top: 0; margin-bottom: 0; padding-block: 12px; border-block: 1px solid rgba(255, 250, 244, 0.35);
+}
+.laura .l-footer--v2 .l-footer__ticker-run > span { font-size: 14px; letter-spacing: 0.06em; }
+/* The wordmark sits on the bottom edge and runs a little past it. */
+.laura .l-footer--v2 .l-footer__logo { position: relative; margin-top: var(--s-5); margin-bottom: -7.5vw; }
+.laura .l-footer--v2 .l-footer__word { display: block; width: 100%; height: auto; overflow: visible; }
+@media (max-width: 899px) {
+  .laura .l-footer--v2 .l-footer__main { grid-template-columns: 1fr; padding-bottom: 170px; }
+  .laura .l-footer--v2 .l-footer__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--s-5); }
+  .laura .l-footer--v2 .l-footer__laura { right: 4%; width: 140px; }
+  .laura .l-footer--v2 .l-footer__legal { flex-direction: column; }
+}
+/* Footer v2.1: the headline, its line and the button sit on a paper card on the blue (tilted a touch, like a note
+   pinned to the board); the legal lines are a small block under it on the left instead of a full-width row. */
+.laura .l-footer--v2 .l-footer__main { padding-bottom: clamp(48px, 5vw, 80px); align-items: end; }
+.laura .l-footer--v2 .l-footer__lead { gap: var(--s-5); }
+.laura .l-footer--v2 .l-footer__card {
+  position: relative; display: grid; justify-items: start; max-width: 560px;
+  padding: clamp(28px, 3vw, 44px); border-radius: 32px; background: var(--c-card); color: var(--c-ink);
+  rotate: -1.5deg;
+}
+.laura .l-footer--v2 .l-footer__card::after {
+  content: ""; position: absolute; top: -14px; left: 50%; width: 92px; height: 28px; translate: -50% 0; rotate: 2deg;
+  background: rgba(255, 180, 0, 0.85); border-radius: 3px;
+}
+.laura .l-footer--v2 .l-footer__card .l-footer__title { color: var(--c-ink); margin: 0; }
+.laura .l-footer--v2 .l-footer__card .l-footer__cta-line { margin: 12px 0 0; color: var(--l-ink-2); opacity: 1; font-size: 17px; }
+.laura .l-footer--v2 .l-footer__card-cta { margin-top: 28px; }
+.laura .l-footer--v2 .l-footer__card .l-cta { background: var(--c-ink); color: var(--c-card); }
+.laura .l-footer--v2 .l-footer__card .l-cta__dot { background: var(--c-sun); color: var(--c-ink); }
+.laura .l-footer--v2 .l-footer__legal {
+  display: grid; gap: 2px; justify-content: start; padding: 0; border: 0; margin: 0;
+  font-size: 13px; line-height: 1.5; opacity: 0.75;
+}
+.laura .l-footer--v2 .l-footer__cols { align-self: start; padding-top: var(--s-6); }
+.laura .l-footer--v2 .l-footer__laura { bottom: 0; }
+.laura .l-footer--v2 .l-footer__ticker { margin-top: 0; }
+@media (max-width: 899px) {
+  .laura .l-footer--v2 .l-footer__main { padding-bottom: 180px; }
+  .laura .l-footer--v2 .l-footer__card { rotate: -1deg; }
+}
+
+/* ---- Pricing, take three: each card is split in two. Left: eyebrow, title, line, then the checklist in one
+   column. Right: the price (the $1 stamp on the paid plan), its note, and the button at the bottom. The paid plan is
+   the black card. Lower cards, and the right half is no longer empty. */
+.laura .l-pricing .l-price-card--split {
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr); gap: var(--s-6);
+  padding: 36px; height: 100%;
+}
+.laura .l-pricing .l-price-card__info { display: flex; flex-direction: column; min-width: 0; }
+.laura .l-pricing .l-price-card__buy {
+  display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-5); min-width: 0;
+  padding-left: var(--s-6); border-left: 1px solid var(--l-rule);
+}
+.laura .l-pricing .l-price-card--split .l-price-card__top { margin: 0 0 16px; }
+.laura .l-pricing .l-price-card--split .l-price-card__blurb { display: block; margin: 10px 0 0; font-size: 15px; }
+.laura .l-pricing .l-price-card--split .l-price-card__list { grid-template-columns: 1fr; gap: 10px; margin: 24px 0 0; }
+.laura .l-pricing .l-price-card--split .l-price-card__price-block { margin: 0; padding: 0; border: 0; }
+.laura .l-pricing .l-price-card--split .l-price-card__foot { margin: 0; padding: 0; }
+.laura .l-pricing .l-price-card--split .l-price-card__amount { font-size: 96px; }
+.laura .l-pricing .l-price-card--split .l-price-card__per { white-space: normal; width: min-content; max-width: none; }
+.laura .l-pricing .l-price-card--split .l-price-card__stamp { padding: 16px 26px 18px 18px; margin: 6px 0 0 4px; }
+.laura .l-pricing .l-price-card--split .l-price-card__stamp .l-price-card__amount { font-size: 80px; }
+.laura .l-pricing .l-price-card--split .l-price-card__period { margin-top: 16px; }
+.laura .l-pricing .l-price-card--split .l-cta { padding-left: 18px; }
+
+/* The paid plan: black card, sun accents, blue eyebrow. */
+.laura .l-pricing .l-price-card.l-price-card--split.is-featured { background: var(--c-ink); color: var(--c-card); }
+.laura .l-pricing .is-featured .l-price-card__blurb { color: rgba(255, 250, 244, 0.75); }
+.laura .l-pricing .is-featured .l-price-card__buy { border-left-color: rgba(255, 250, 244, 0.18); }
+.laura .l-pricing .is-featured .l-price-card__period { color: rgba(255, 250, 244, 0.7); }
+.laura .l-pricing .is-featured .l-studio__box { background: var(--c-sun); color: var(--c-ink); }
+.laura .l-pricing .l-price-card.is-featured .l-cta { background: var(--c-sun); color: var(--c-ink); }
+.laura .l-pricing .l-price-card.is-featured .l-cta__dot { background: var(--c-card); color: var(--c-ink); }
+.laura .l-pricing .l-price-card.is-featured .l-cta:hover { color: var(--c-ink); }
+
+@media (max-width: 1199px) {
+  .laura .l-pricing .l-price-card--split { grid-template-columns: 1fr; gap: var(--s-5); }
+  .laura .l-pricing .l-price-card__buy { padding: var(--s-5) 0 0; border-left: 0; border-top: 1px solid var(--l-rule); }
+  .laura .l-pricing .is-featured .l-price-card__buy { border-top-color: rgba(255, 250, 244, 0.18); }
+}
+@media (max-width: 699px) { .laura .l-pricing .l-price-card--split { padding: 26px 22px; } }
+.laura .l-pricing .l-price-card--split .l-price-wrap .l-price-card__per, .laura .l-pricing .l-price-wrap .l-price-card__per { width: auto; max-width: 8ch; white-space: normal; }
+
+/* ---- Every icon is hand-drawn now. Small ones (button arrows, ticks, chevrons, the burger, the little app icons)
+   use a thicker stroke and a lighter roughening so they still read at 12–20px. */
+.u-drawn--sm, .u-drawn-sm { filter: url(#l-rough-sm); }
+.u-drawn--sm { stroke-width: 4.2; }
+.laura .l-cta__dot .u-drawn { width: 20px; height: 20px; }
+.laura .l-studio__box .u-drawn, .laura .l-aud-card__kept-list span .u-drawn { width: 100%; height: 100%; display: block; }
+.laura .l-studio__box { padding: 2px; }
+.laura .l-aud-card__kept-list span { display: inline-grid; place-items: center; width: 18px; height: 18px; flex: none; }
+.laura .l-pricing__chevron.u-drawn { width: 22px; height: 22px; fill: none; }
+.laura .l-menu__toggle svg.u-drawn--sm { stroke-width: 1.9; }
+/* Small drawn icons: a fat marker line, so the hand-drawn wobble actually shows at this size. */
+.laura .u-drawn--sm, .laura .l-cta__dot svg.u-drawn { stroke-width: 6 !important; }
+.laura .l-cta__dot .u-drawn { width: 22px; height: 22px; }
+.laura .l-studio__box .u-drawn, .laura .l-aud-card__kept-list span .u-drawn { stroke-width: 7 !important; }
+.laura .l-pricing__chevron.u-drawn { stroke-width: 5.5 !important; }
+.laura .l-menu__toggle svg.u-drawn--sm { stroke-width: 2.6 !important; }
+.laura .u-drawn-sm, .laura .u-drawn-sm path, .laura .u-drawn-sm circle { stroke-width: 2.6; }
+.laura .l-art__check.u-drawn-sm path { stroke-width: 2.8; }
+/* The wordmark reads whole: it only kisses the bottom edge. */
+.laura .l-footer--v2 .l-footer__logo { margin-bottom: -0.6vw; }
+.laura .l-footer--v2 .l-footer__logo { margin-bottom: 0; padding-bottom: 1.2vw; }
+
+/* ---- Hovers, take two: an accent, not a grey. Nav pills and the wordmark turn amber; no tilt on hover (a turning
+   pill could slip out from under the pointer at its corners and flicker), only a small spring. */
+@media (hover: hover) and (pointer: fine) {
+  .laura :is(a, summary).l-pill:hover, .laura :is(a, summary).l-pill:nth-child(even):hover, .laura .l-nav__mark:hover, .laura .l-menu > summary:hover {
+    background: var(--c-sun) !important; border-color: var(--c-sun) !important; color: var(--c-ink) !important;
+    scale: 1.06 !important; rotate: 0deg !important;
+  }
+  .laura .l-footer__links a:hover { rotate: 0deg !important; scale: 1 !important; color: var(--c-sun); }
+  .laura .l-cta:hover { scale: 1.04 !important; }
+  .laura .l-chat__q:hover { rotate: 0deg !important; background: var(--c-sun); }
+}
+
+/* ---- Pricing comparison, in the house style: paper cards, display headings, small-caps group labels, rows split
+   by the dashed tear line of the tickets, values as the same little tags as in the hero. The Laura row is the black
+   card (like the paid plan). Laura with her stack of folders stands whole under the list. */
+.laura .l-pricing__ledger-grid { gap: var(--s-6); align-items: start; }
+.laura .l-pricing__ledger {
+  padding: 36px; border: 0; border-radius: 32px; background: var(--c-card); overflow: visible; box-shadow: none;
+}
+.laura .l-pricing__ledger-head {
+  display: flex; justify-content: space-between; align-items: baseline; padding: 0 0 8px; margin: 0;
+  background: none !important; color: var(--c-ink); border: 0; border-radius: 0;
+}
+.laura .l-pricing__ledger-head span:first-child {
+  font: 800 clamp(26px, 2.2vw, 34px)/1 var(--l-font-archivo), sans-serif; font-variation-settings: "wdth" 80;
+  text-transform: uppercase; letter-spacing: 0;
+}
+.laura .l-pricing__ledger-head span:last-child { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--l-muted); }
+.laura .l-pricing__ledger-title {
+  margin: 0; padding: 28px 0 8px; background: none !important; border: 0;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--c-blue);
+}
+.laura .l-pricing__ledger-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 0; margin: 0;
+  background: none; border: 0; border-bottom: 1.5px dashed var(--l-rule);
+}
+.laura .l-pricing__ledger-group .l-pricing__ledger-row:last-child { border-bottom: 0; }
+.laura .l-pricing__ledger-lbl { font-size: 16px; line-height: 1.35; }
+.laura .l-pricing__ledger-row .is-highlight {
+  flex: none; padding: 5px 12px; border: 0; border-radius: 999px; background: var(--c-tint); color: var(--c-ink);
+  font-size: 14px; font-weight: 600; line-height: 1.2; rotate: -1deg;
+}
+.laura .l-pricing__ledger-row:nth-child(even) .is-highlight { rotate: 0.8deg; }
+.laura .l-pricing__ledger-row .is-highlight:not(:is(:empty)) { white-space: nowrap; }
+.laura .l-pricing__bench { gap: var(--s-5); }
+.laura .l-pricing__bench-frame { padding: 36px; border: 0; border-radius: 32px; background: var(--c-card); box-shadow: none; }
+.laura .l-pricing__bench-title {
+  margin: 0 0 12px; font: 800 clamp(26px, 2.2vw, 34px)/1 var(--l-font-archivo), sans-serif; font-variation-settings: "wdth" 80;
+  text-transform: uppercase; letter-spacing: 0; color: var(--c-ink);
+}
+.laura .l-pricing__bench-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.laura .l-pricing__bench-list li { padding: 16px 0; border: 0; border-bottom: 1.5px dashed var(--l-rule); background: none; border-radius: 0; color: var(--c-ink); }
+.laura .l-pricing__bench-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.laura .l-pricing__bench-top strong { font-size: 16px; font-weight: 600; line-height: 1.35; }
+.laura .l-pricing__bench-top .l-pill { flex: none; background: var(--c-tint) !important; border: 0; color: var(--c-ink) !important; rotate: 1deg; }
+.laura .l-pricing__bench-list p { margin: 6px 0 0; font-size: 14px; line-height: 1.4; color: var(--l-muted); }
+.laura .l-pricing__bench-list li.is-laura {
+  margin-top: 16px; padding: 20px 22px; border: 0; border-radius: 22px; background: var(--c-ink); color: var(--c-card);
+  rotate: -0.6deg;
+}
+.laura .l-pricing__bench-list li.is-laura p { color: rgba(255, 250, 244, 0.75); }
+.laura .l-pricing__bench-list li.is-laura .l-pill { background: var(--c-sun) !important; color: var(--c-ink) !important; }
+.laura .l-pricing__stack-laura { width: clamp(150px, 14vw, 200px); justify-self: end; margin: 0 24px 0 0; overflow: visible; height: auto; }
+.laura .l-pricing__stack-laura img { display: block; width: 100%; height: auto; max-height: none; object-fit: contain; }
+.laura .l-pricing__ledger-wrap { overflow: visible; }
+
+/* Pricing head: "No subscription" belongs to the billing line, so they sit together on one line under the title:
+   the tag, then what it means. Not split to opposite corners any more. */
+.laura .l-pricing__controls {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 10px 14px;
+  margin: var(--s-4) 0 var(--s-6);
+}
+.laura .l-pricing__controls .l-pricing__save { rotate: -2deg !important; margin: 0; }
+.laura .l-pricing__early { margin: 0; text-align: left; font-size: 16px; color: var(--l-ink-2); }
+/* Footer: Laura's feet stand on the same line as the last legal line on the left. */
+@media (min-width: 900px) {
+  .laura .l-footer--v2 .l-footer__laura { bottom: clamp(48px, 5vw, 80px); }
+}
+.laura .l-pricing__ledger, .laura .l-pricing__bench { min-width: 0; }
+@media (max-width: 899px) {
+  .laura .l-pricing__ledger-grid { grid-template-columns: minmax(0, 1fr); }
+  .laura .l-pricing__ledger { padding: 26px 22px; }
+  .laura .l-pricing__ledger-row .is-highlight { white-space: normal; text-align: right; max-width: 48%; }
+  .laura .l-pricing__bench-frame { padding: 26px 22px; }
+}
+.laura .l-pricing__accordion + .l-pricing__ledger-wrap { animation: none; }
+.laura .l-faq__laura img, .laura [data-faq-laura] img { margin-bottom: 4px; }
+@media (max-width: 899px) { .laura .l-menu__card { top: auto !important; } }
+.l-nav.is-hidden:has(.l-menu[open]) { transform: none; }
+
+/* ---- Performance (final pass) --------------------------------------------------------------------------------
+   The paper grain is a small pre-made PNG tile with normal blending, instead of an SVG noise filter blended with
+   multiply over the whole screen: iOS Safari had to re-blend that full-screen layer on every scroll frame. */
+.laura::after { background-image: url("/grain.png"); background-size: 160px 160px; mix-blend-mode: normal; opacity: 1; }
+/* No standing compositor layers for clip-path effects that are no longer used. */
+.l-job, .l-aud-card, .l-footer { will-change: auto; }
+
+/* ---- Paper grain, final: barely there on desktop, none on phones and tablets. */
+.laura::after { opacity: .28; }
+@media (max-width: 899px), (hover: none) { .laura::after { content: none; display: none; } }
+
+/* ---- Final mobile pass ------------------------------------------------------------------------------------------ */
+.laura .l-footer--v2 .l-footer__cols { row-gap: var(--s-7); }
+@media (max-width: 899px) {
+  /* Hero: tags sit right under the title; Laura larger, still peeking off the right edge. */
+  .laura .l-hero__tags { margin-top: 28px; }
+  .laura .l-hero__she { height: min(150vw, 660px); margin: 4px -20vw -40vw auto; }
+  /* Jobs: the heading closer to its cards. */
+  .laura .l-jobs__head { margin-bottom: var(--s-6); }
+  /* Tour: the number tag sits as far from the title as the card edge is from the tag; softer frame corners so the
+     close-ups stay inside them. */
+  .laura .l-step__num { margin-bottom: var(--s-5); }
+  .laura .l-step__frame { border-radius: 64px 12px 64px 12px; }
+  .laura .l-step:nth-child(even) .l-step__frame { border-radius: 12px 64px 12px 64px; }
+}
+
+/* ---- Practice cards: the flip shows one face at a time. Safari draws the number tag and the scrolling drawing on
+   their own layers, which ignore backface-visibility, so the hidden face is also switched off as the card passes
+   edge-on (about 0.1s into the 0.8s turn, the ease is front-loaded). */
+.laura .l-aud-card__front { visibility: visible; transition: visibility 0s linear 0.1s; }
+.laura .l-aud-card__back { visibility: hidden; transition: visibility 0s linear 0.1s; }
+.laura .l-aud-card.is-flipped .l-aud-card__front, .laura .l-aud-card:focus-visible .l-aud-card__front { visibility: hidden; }
+.laura .l-aud-card.is-flipped .l-aud-card__back, .laura .l-aud-card:focus-visible .l-aud-card__back { visibility: visible; }
+@media (hover: hover) and (pointer: fine) {
+  .laura .l-aud-card:hover .l-aud-card__front { visibility: hidden; }
+  .laura .l-aud-card:hover .l-aud-card__back { visibility: visible; }
+}
+
+/* Phones: while the sideways run is on, the row is a track moved by the scroll, not a swipe strip. */
+@media (max-width: 899px) {
+  .laura .l-audience.is-run .l-audience__viewport { overflow: visible; overflow-x: clip; scroll-snap-type: none; }
+  .laura .l-audience.is-run .l-aud-card { width: min(80vw, 440px); scroll-snap-align: none; }
+  .laura .l-audience.is-run .l-audience__grid { gap: var(--s-4); padding-right: var(--l-wrap); }
+  .laura .l-audience.is-run .l-audience__pin { display: flex; flex-direction: column; justify-content: center; }
+}
+/* Phones: the pinned section has to fit a Safari screen with its bars showing (about 660px on most iPhones). */
+@media (max-width: 899px) {
+  .laura .l-audience.is-run .l-audience__head { gap: var(--s-2); }
+  .laura .l-audience.is-run .l-audience__grid { padding-block: var(--s-3); }
+  .laura .l-audience.is-run .l-aud-card__art { height: clamp(150px, 26svh, 230px); padding-top: var(--s-6); }
+  .laura .l-audience.is-run .l-aud-card__caption { padding: var(--s-4) var(--s-5) var(--s-5); }
+  .laura .l-audience.is-run .l-audience__also { margin-top: var(--s-3); }
+}
+
+/* ---- Pricing on phones: a swipe row. The paid plan comes first; the free one peeks in from the right.
+   Inside a card: tag, title and line on top, then the price, then what is included, then the button. */
+@media (max-width: 899px) {
+  .laura .l-pricing .l-pricing__grid {
+    display: flex; gap: var(--s-4); align-items: stretch;
+    margin-inline: calc(-1 * var(--l-wrap)); padding: var(--s-4) var(--l-wrap) var(--s-5);
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--l-wrap);
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .laura .l-pricing .l-pricing__grid::-webkit-scrollbar { display: none; }
+  .laura .l-pricing .l-price-stack, .laura .l-pricing .l-price-wrap { flex: none; width: 82vw; max-width: 420px; scroll-snap-align: start; }
+  .laura .l-pricing .l-price-stack { order: -1; }
+  .laura .l-pricing .l-price-card--split { display: flex; flex-direction: column; gap: 0; height: 100%; }
+  .laura .l-pricing .l-price-card__info, .laura .l-pricing .l-price-card__buy { display: contents; }
+  .laura .l-pricing .l-price-card--split .l-price-card__top { order: 1; }
+  .laura .l-pricing .l-price-card--split .l-price-card__title { order: 2; }
+  .laura .l-pricing .l-price-card--split .l-price-card__blurb { order: 3; }
+  .laura .l-pricing .l-price-card--split .l-price-card__price-block {
+    order: 4; margin-top: var(--s-5); padding-top: var(--s-5); border-top: 1px solid var(--l-rule);
+  }
+  .laura .l-pricing .is-featured .l-price-card__price-block { border-top-color: rgba(255, 250, 244, 0.18); }
+  .laura .l-pricing .l-price-card--split .l-price-card__list { order: 5; margin-top: var(--s-5); }
+  .laura .l-pricing .l-price-card--split .l-price-card__foot { order: 6; margin-top: auto; padding-top: var(--s-6); }
+}
+@media (max-width: 899px) {
+  /* Scroll rows drop their end padding in Safari; a spacer keeps the last card off the edge. */
+  .laura .l-pricing .l-pricing__grid::after { content: ""; flex: none; width: max(1px, calc(var(--l-wrap) - var(--s-4))); }
+}
+
+/* ---- Phone menu: Safari's bottom bar is see-through, so a sheet sliding up from below the screen edge appeared
+   out of nowhere halfway up the bar. It now grows in where it stands: fades up a short way with a little spring,
+   and fades back down when it closes. */
+@keyframes l-sheet-in { from { opacity: 0; transform: translateY(28px) scale(0.96); } }
+@keyframes l-sheet-out { to { opacity: 0; transform: translateY(20px) scale(0.97); } }
+@media (max-width: 899px) {
+  .laura .l-menu__card { transform-origin: 50% 100%; }
+  .laura .l-menu[open] .l-menu__card { animation: l-sheet-in 0.42s cubic-bezier(0.34, 1.32, 0.64, 1); }
+  .laura .l-menu[data-closing] .l-menu__card { animation: l-sheet-out 0.24s cubic-bezier(0.4, 0, 1, 1) forwards; }
+}
+@media (max-width: 899px) and (prefers-reduced-motion: reduce) { .laura .l-menu[open] .l-menu__card { animation: none; } }
+
+/* ---- Performance: things that move on every scroll frame get their own layer, so Safari slides a finished
+   picture instead of redrawing big drawings, roughened doodles and long lines of type each frame. */
+.laura [data-laura], .laura .l-hero__title, .laura [data-marquee], .laura [data-footer-marquee],
+.laura [data-calls-track], .laura [data-aud-track] { will-change: transform; }
+
+/* ---- Short screens. A pinned section must fit the window it is pinned in. */
+/* Laptops (720–820px tall): smaller drawings in the practice cards, so the "Also" line stays on screen. */
+@media (min-width: 900px) and (max-height: 820px) {
+  .laura .l-audience__pin { padding-block: var(--s-5); gap: var(--s-3); }
+  .laura .l-aud-card__art { height: clamp(140px, 23vh, 260px); padding-top: var(--s-5); }
+  .laura .l-aud-card__caption { padding: var(--s-4) var(--s-5) var(--s-5); }
+  .laura .l-audience__grid { padding-block: var(--s-3); }
+}
+/* Calls: Laura stands a little above the bottom edge, so her feet never touch the cut. */
+@media (min-width: 1200px) { .laura .l-calls__laura img { margin-bottom: clamp(12px, 2.5vh, 28px); } }
+/* Phones with Safari's bars showing (560–720px of screen): a tighter practice section. */
+@media (max-width: 899px) and (max-height: 720px) {
+  .laura .l-audience.is-run .l-aud-card__art { height: clamp(100px, 21svh, 190px); padding-top: var(--s-5); }
+  .laura .l-audience.is-run .l-aud-card__caption { padding: var(--s-3) var(--s-4) var(--s-4); gap: var(--s-1); }
+  .laura .l-audience.is-run .l-aud-card__body { font-size: 14px; line-height: 1.4; }
+  .laura .l-audience.is-run .l-audience__grid { padding-block: var(--s-2); }
+  .laura .l-audience.is-run .l-audience__also { margin-top: var(--s-2); font-size: 13px; }
+}
+@media (min-width: 900px) and (max-height: 760px) {
+  .laura .l-audience__pin { padding-block: var(--s-4); }
+  .laura .l-audience__pin { gap: var(--s-2); }
+  /* The card is as tall as its back face (the kept list), so that face is the one to tighten. */
+  .laura .l-aud-card__back { gap: var(--s-2); padding: var(--s-4) var(--s-4) var(--s-4); }
+  .laura .l-aud-card__kept-list { gap: 6px; margin-top: var(--s-1); }
+  .laura .l-aud-card__kept-list li { padding-block: 5px; }
+  .laura .l-aud-card__back-foot img { width: 34px; height: 34px; }
+}
+/* Calls: the drawing stays whole inside the section (it used to run 8% past the right edge). */
+@media (min-width: 1200px) { .laura .l-calls__laura img { translate: 0 0; } .laura .l-calls__laura { right: clamp(8px, 1.5vw, 32px); } }
+
+/* ---- Comparison table on phones: an old rule kept every row 580px wide, so the values ran off the card. */
+@media (max-width: 899px) {
+  .laura .l-pricing__ledger { overflow-x: visible; }
+  .laura .l-pricing__ledger-head, .laura .l-pricing__ledger-row { min-width: 0; }
+  .laura .l-pricing__ledger-row { gap: var(--s-3); }
+  .laura .l-pricing__ledger-lbl { flex: 1 1 auto; min-width: 0; }
+  .laura .l-pricing__ledger-row .is-highlight { flex: 0 1 auto; }
+}
+
+/* ---- Practice cards on phones: the row runs edge to edge of the screen (not cut at the page margin), and the
+   drawing fills the card's free height instead of leaving a blank lower half. */
+@media (max-width: 899px) {
+  .laura .l-audience.is-run .l-audience__viewport { margin-inline: calc(-1 * var(--l-wrap)); padding-inline: var(--l-wrap); }
+  .laura .l-audience.is-run .l-aud-card__front { display: flex; flex-direction: column; }
+  .laura .l-audience.is-run .l-aud-card__art {
+    flex: 1 1 auto; height: auto; min-height: clamp(170px, 30svh, 300px); position: relative; padding: 0;
+  }
+  .laura .l-audience.is-run .l-aud-card__art img {
+    position: absolute; left: var(--s-4); right: var(--s-4); top: var(--s-7); bottom: 0;
+    width: calc(100% - 2 * var(--s-4)); height: calc(100% - var(--s-7)); max-width: none; max-height: none;
+    object-fit: contain; object-position: 50% 100%;
+  }
+  .laura .l-audience.is-run .l-aud-card__caption { flex: 0 0 auto; }
+}
+@media (max-width: 899px) and (max-height: 720px) {
+  .laura .l-audience.is-run .l-aud-card__art { min-height: clamp(130px, 25svh, 220px); }
+}

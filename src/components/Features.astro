@@ -1,14 +1,14 @@
 ---
 import { FEATURES } from "../data/content";
 import Heading from "./Heading.astro";
-import LineIcon from "./LineIcon.astro";
+import DrawnIcon from "./DrawnIcon.astro";
 ---
 <section class="l-features" data-features aria-labelledby="l-features-title">
-  <Heading class="l-features__head" lines={FEATURES.title} id="l-features-title" />
+  <div class="l-features__side"><Heading class="l-features__head" lines={FEATURES.title} id="l-features-title" doodle="squiggle" doodleColor="var(--c-blue)" /></div>
   <ul class="l-features__grid">
     {FEATURES.items.map((f) => (
       <li class="l-feature" data-feature>
-        <LineIcon name={f.icon as any} class="l-feature__icon" />
+        <DrawnIcon name={f.icon as any} class="l-feature__icon" />
         <h3 class="l-feature__title">{f.title}</h3>
         <p class="l-feature__body">{f.body}</p>
       </li>

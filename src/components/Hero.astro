@@ -1,19 +1,32 @@
 ---
 import { HERO, BANDS } from "../data/content";
+import Doodle from "./Doodle.astro";
 const bands = [
   { words: BANDS.outline, tone: "outline", dir: -1 },
   { words: BANDS.solid, tone: "solid", dir: 1 },
 ];
 ---
 <section class="l-hero" data-hero>
-  <div class="l-hero__head" data-hero-head>
+  <div class="l-hero__head l-hero__copy" data-hero-head>
     <h1 class="l-hero__title" aria-label={HERO.lines.join(" ")}>
-      {HERO.lines.map((l) => <span class="l-hero__line" data-hero-line data-intro aria-hidden="true">{l}</span>)}
+      {HERO.lines.map((l, i) => {
+      const at = i === HERO.lines.length - 1 ? l.lastIndexOf(HERO.sticker) : -1;
+      return (
+        <span class={`l-hero__line l-hero__line--${i + 1}`} data-hero-line data-intro aria-hidden="true">
+          {at < 0 ? l : <>{l.slice(0, at)}<span class="u-sticker" data-sticker>{HERO.sticker}</span>{l.slice(at + HERO.sticker.length)}</>}
+        </span>
+      );
+    })}
     </h1>
-    {HERO.pills.map((p, i) => <span class={`l-pill l-pill--${i % 2 ? "sky" : "pink"} l-hero__pill l-hero__pill--${i + 1}`} data-pop data-intro data-float>{p}</span>)}
+    <ul class="l-hero__tags" aria-label="What Laura is">
+      {HERO.pills.map((p, i) => <li class="l-hero__tag" style={`--i:${i}`}><span class={`l-pill l-hero__tagpill l-hero__tagpill--${i + 1}`} data-pop data-intro data-float>{p}</span></li>)}
+    </ul>
+    <span class="l-hero__doodle l-hero__doodle--spark" data-intro aria-hidden="true"><Doodle shape="spark" color="var(--c-rose)" /></span>
+    <span class="l-hero__doodle l-hero__doodle--squiggle" data-intro aria-hidden="true"><Doodle shape="squiggle" color="var(--c-blue)" /></span>
   </div>
-  <div class="l-hero__laura" data-laura data-intro>
-    <img src="/laura/hanging.png" alt="Laura on a step stool, hanging a framed artwork" width="846" height="1208" fetchpriority="high" />
+  <div class="l-hero__she" data-laura data-intro>
+    <span class="l-hero__doodle l-hero__doodle--rays" aria-hidden="true"><Doodle shape="rays" color="var(--c-sun)" /></span>
+    <img src="/laura/wave.svg" alt="Laura waving hello, a coffee in her other hand" width="545" height="968" fetchpriority="high" />
   </div>
 </section>
 
